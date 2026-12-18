@@ -91,8 +91,17 @@ function makeModelSled(teamColor, number) {
   for (const n of ['nozzle_L', 'nozzle_R']) {
     const e = g.getObjectByName(n);
     if (!e) continue;
-    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.15, 1.2, 16, 1, true),
-      new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffb347').multiplyScalar(3), transparent: true, opacity: 0.85, depthWrite: false }));
+    // 바깥 주황 불꽃 + 안쪽 하얗게 달아오른 심지 (가산 혼합으로 블룸이 잘 먹는다)
+    const flame = new THREE.Group();
+    const cone = (r, h, col, k, op) => {
+      const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 16, 1, true),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), transparent: true, opacity: op,
+          depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+      m.position.y = h / 2 - 0.6; // 넓은 쪽이 분사구에 붙고, 뾰족한 끝이 뒤로 간다
+      flame.add(m);
+    };
+    cone(0.2, 1.9, '#ff7a2a', 2.5, 0.55);
+    cone(0.11, 1.1, '#fff4c8', 5, 0.9);
     flame.rotation.x = -Math.PI / 2;
     flame.position.copy(e.position).add(new THREE.Vector3(0, 0, -0.6));
     flame.visible = false;

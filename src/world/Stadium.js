@@ -15,7 +15,7 @@ const EAR_TYPE = {
   rabbit: 3, penguin: 4, duck: 4,
 };
 
-const ROW_DEPTH = 1.3, ROW_RISE = 0.62, SEAT_GAP = 1.1, FRONT_RISE = 2.2;
+const ROW_DEPTH = 1.3, ROW_RISE = 0.62, SEAT_GAP = 1.1, FRONT_RISE = 2.9;
 
 /* ---------- 관중 도형 ---------- */
 
@@ -146,6 +146,31 @@ function crowdTexture(animals) {
   return t;
 }
 
+/** 광고판 그림 묶음: 가로로 N칸, 칸마다 가짜(오리지널) 상표 문구 */
+function adTexture(list) {
+  const W = 512, H = 144;
+  const c = document.createElement('canvas');
+  c.width = W * list.length; c.height = H;
+  const g = c.getContext('2d');
+  list.forEach((a, i) => {
+    const x = i * W;
+    g.fillStyle = a.bg; g.fillRect(x, 0, W, H);
+    // 밝은 띠와 둥근 무늬로 꾸미기
+    g.fillStyle = 'rgba(255,255,255,0.16)';
+    g.fillRect(x, 0, W, 18); g.fillRect(x, H - 14, W, 14);
+    for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(x + 40 + k * 140, H / 2, 46, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = a.fg;
+    g.font = 'bold 64px system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(a.text, x + W / 2, H / 2 + 4, W - 40);
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(x + W - 3, 0, 3, H);
+  });
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
 export function bannerTexture(text, bg) {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 128;
@@ -175,6 +200,8 @@ export function buildStadium(course, animals, quality) {
   const baseGeo = { hi: spectatorGeometry(false), lo: spectatorGeometry(true) };
   const crowdMat = crowdMaterial(uniforms);
   const stripMat = new THREE.MeshLambertMaterial({ map: crowdTexture(animals), side: THREE.DoubleSide });
+  const boards = { pos: [], uv: [], idx: [] }; // 관중석 앞 벽의 광고판
+  const adList = def.adBoards || [];
   const boxes = [], balloons = [], banners = [], flags = [], lights = [], crowdChunks = [], waitingSpots = [];
   const seatColors = ['#f1ede4', '#ddd6c6'];
   const bannerColors = ['#3aa47a', '#ff8a5b', '#5b9bff', '#f06595', '#f2a516', '#7c6ce0'];
@@ -214,7 +241,26 @@ export function buildStadium(course, animals, quality) {
           }
           // 앞 벽(트랙 쪽), 뒤 벽
           const fw = at(mid, side, W0 - 0.15);
-          boxes.push({ x: fw.x, y: base + 1.4, z: fw.z, sx: 0.3, sy: 2.8, sz: len + 0.05, rot: fw.yaw, color: '#3b4a5a' });
+          boxes.push({ x: fw.x, y: base + 1.6, z: fw.z, sx: 0.3, sy: 3.2, sz: len + 0.05, rot: fw.yaw, color: '#3b4a5a' });
+          if (adList.length) {
+            // 광고판: 8m마다 하나씩, 앞 벽의 트랙 쪽 면에 붙인다
+            const N = adList.length;
+            const y0 = base + 2.3, y1 = base + 3.15; // 레일 쿠션 위로 보이는 높이
+            // 8m 광고판 경계에서 잘라야 한 조각에 두 광고가 섞이지 않는다
+            for (let a = s; a < s + len - 1e-3;) {
+              const b = Math.min(s + len, (Math.floor(a / 8 + 1e-6) + 1) * 8);
+              const ai = Math.floor(a / 8 + 1e-6) % N;
+              const ua = (ai + (a / 8 - Math.floor(a / 8 + 1e-6))) / N, ub = (ai + (b / 8 - Math.floor(a / 8 + 1e-6))) / N;
+              const a0 = at(a, side, W0 - 0.32), a1 = at(b, side, W0 - 0.32);
+              const v = boards.pos.length / 3;
+              boards.pos.push(a0.x, y0, a0.z, a1.x, y0, a1.z, a0.x, y1, a0.z, a1.x, y1, a1.z);
+              // 양쪽 관중석 모두 트랙에서 바로 읽히도록 u 방향을 맞춘다 (y0 아래 = v 0, flipY 캔버스)
+              if (side === -1) boards.uv.push(ua, 0, ub, 0, ua, 1, ub, 1);
+              else boards.uv.push(1 / N * (2 * ai + 1) - ua, 0, 1 / N * (2 * ai + 1) - ub, 0, 1 / N * (2 * ai + 1) - ua, 1, 1 / N * (2 * ai + 1) - ub, 1);
+              boards.idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
+              a = b;
+            }
+          }
           const backOff = W0 + rows * ROW_DEPTH + 0.2;
           const bw = at(mid, side, backOff);
           const topY = st.roof ? roofY(base) : base + FRONT_RISE + rows * ROW_RISE + 1.4;
@@ -349,6 +395,20 @@ export function buildStadium(course, animals, quality) {
       group.add(bm);
       batched[lod] = bm;
     }
+  }
+
+  // ---- 광고판 (모든 관중석 앞 벽을 한 번에) ----
+  if (boards.idx.length) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(boards.pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(boards.uv, 2));
+    g.setIndex(boards.idx);
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: adTexture(adList), roughness: 0.35, side: THREE.DoubleSide, emissive: '#ffffff', emissiveIntensity: 0.12, emissiveMap: null }));
+    m.material.emissiveMap = m.material.map;
+    m.name = 'adBoards';
+    m.receiveShadow = true;
+    group.add(m);
   }
 
   // ---- 구조물 상자 (한 번에) ----

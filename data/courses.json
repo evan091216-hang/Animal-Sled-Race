@@ -294,7 +294,7 @@
           "#e8453c",
           "#ffffff"
         ],
-        "bankColor": "#cfe6f2",
+        "bankColor": "#a9d3ef",
         "laneLine": "#7cb7e0"
       },
       "screens": [
@@ -319,7 +319,49 @@
         "cols": 2,
         "spacing": 9,
         "firstRowS": 14
-      }
+      },
+      "adBoards": [
+        {
+          "text": "씽씽 썰매 왁스",
+          "bg": "#e8453c",
+          "fg": "#ffffff"
+        },
+        {
+          "text": "눈꽃 우유",
+          "bg": "#3d8bfd",
+          "fg": "#ffffff"
+        },
+        {
+          "text": "도토리 쿠키",
+          "bg": "#ffd93d",
+          "fg": "#5a3a1a"
+        },
+        {
+          "text": "폭신 털장갑",
+          "bg": "#22b07d",
+          "fg": "#ffffff"
+        },
+        {
+          "text": "꽥꽥 방송",
+          "bg": "#ff8a00",
+          "fg": "#ffffff"
+        },
+        {
+          "text": "얼음 사이다",
+          "bg": "#7c4dff",
+          "fg": "#ffffff"
+        },
+        {
+          "text": "따끈 군고구마",
+          "bg": "#ff6b9d",
+          "fg": "#ffffff"
+        },
+        {
+          "text": "달려라 레이스!",
+          "bg": "#1f2a44",
+          "fg": "#ffd93d"
+        }
+      ]
     },
     {
       "id": "snow",

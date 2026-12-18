@@ -621,12 +621,15 @@ def build(sid):
         lparts.append(c)
     # ---- 관중용 작은 모델 (몸·머리·눈·코를 하나로 합치고 색은 정점 색) ----
     crowd_objs = []
-    for cname, target in (('crowd', 420), ('crowd_lo', 160)):
+    # 부품마다 따로 줄여야 눈·코 모양이 살아 있다 (한꺼번에 줄이면 눈이 네모가 된다)
+    for cname, budget in (('crowd', (230, 250, 70, 40)), ('crowd_lo', (80, 70, 20, 12))):
         pieces = []
-        for src, col in [(hb, None), (hh, None), (eye, '#1d1715'), *[(o, spec['parts'][k]) for k, o in parts.items()]]:
+        for src, col, tb in [(hb, None, budget[0]), (hh, None, budget[1]), (eye, '#1d1715', budget[2]),
+                             *[(o, spec['parts'][k], budget[3]) for k, o in parts.items()]]:
             c = src.copy(); c.data = src.data.copy(); c.parent = None
             bpy.context.scene.collection.objects.link(c)
             c.matrix_world = src.matrix_world.copy()
+            decimate_to(c, tb)
             if col is not None:
                 cc = hexc(col)
                 paint(c, lambda p, n, cc=cc: cc)
@@ -641,7 +644,6 @@ def build(sid):
         cr = bpy.context.view_layer.objects.active
         cr.name = cname
         cr.data.materials.clear(); cr.data.materials.append(m_crowd)
-        decimate_to(cr, target)
         crowd_objs.append(cr)
     # 이름: three.js에서 찾기 쉽게
     hh.name, hb.name, lh.name, lb.name = 'head', 'body', 'head_lo', 'body_lo'

@@ -4,3 +4,4 @@ dist/
 *.log
 tools/blender/out/
 __pycache__/
+shots/
