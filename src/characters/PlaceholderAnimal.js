@@ -11,7 +11,7 @@ const EAR = {
 };
 const BEAK = new Set(['penguin', 'duck']);
 
-export function makePlaceholderAnimal(animal, scale = 1) {
+export function makePlaceholderAnimal(animal, scale = 1, opts = {}) {
   const g = new THREE.Group();
   const body = new THREE.Color(animal.color);
   const belly = body.clone().lerp(new THREE.Color('#ffffff'), 0.55);
@@ -76,6 +76,26 @@ export function makePlaceholderAnimal(animal, scale = 1) {
       ear.position.set(sx * 0.27, 0.22, 0);
     }
     if (ear) head.add(ear);
+  }
+  // 레이싱 헬멧 (팀 색 + 흰 줄무늬 + 어두운 바이저). 귀는 헬멧 구멍으로 나온다.
+  if (opts.helmet) {
+    const hc = new THREE.Color(opts.helmet);
+    const shell = new THREE.Mesh(new THREE.SphereGeometry(0.4, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.52), lam(hc));
+    shell.position.y = 0.02;
+    shell.rotation.x = -0.12;
+    shell.castShadow = true;
+    head.add(shell);
+    const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.035, 6, 24, Math.PI), mWhite);
+    stripe.rotation.set(0, Math.PI / 2, 0);
+    stripe.position.y = 0.02;
+    head.add(stripe);
+    const visor = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.405, 0.405, 0.13, 24, 1, true, -Math.PI * 0.38, Math.PI * 0.76),
+      new THREE.MeshLambertMaterial({ color: '#1d2b3a', emissive: '#0b2a4a', emissiveIntensity: 0.4, side: THREE.DoubleSide }),
+    );
+    visor.position.set(0, 0.17, 0.0);
+    head.add(visor);
+    // 바이저를 이마 위로 올린 모양이라 큰 눈이 보인다
   }
   g.add(head);
 

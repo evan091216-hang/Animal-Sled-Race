@@ -1,7 +1,7 @@
 {
   "_note": "스탯 값(1~5)이 3일 때가 base다. 실제 값 = base + (스탯 - 3) x perStatPoint. 단위는 m, 초, m/s, m/s^2, rad/s.",
   "base": {
-    "topSpeed": 26,
+    "topSpeed": 27,
     "accel": 10,
     "brake": 16,
     "drag": 0.0008,
@@ -9,7 +9,7 @@
     "steerResponse": 10,
     "highSpeedSteerLoss": 0.55,
     "cornerSpeedRef": 26,
-    "grip": 7,
+    "grip": 6,
     "redirect": 0.55,
     "driftYaw": 1.35,
     "driftSteerRange": 0.55,
@@ -45,7 +45,10 @@
         "color": "#c78bff"
       }
     ],
-    "sledRadius": 1.3
+    "sledRadius": 1.3,
+    "wallMargin": 0.9,
+    "wallBounce": 0.35,
+    "wallLoss": 0.6
   },
   "perStatPoint": {
     "speed": {

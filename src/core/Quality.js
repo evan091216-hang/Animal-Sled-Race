@@ -5,17 +5,17 @@ export const PRESETS = {
   low: {
     label: '낮음 (모바일)', maxPixelRatio: 1, antialias: false, shadows: false, shadowMapSize: 512,
     terrainSpacing: 5, treeDensity: 0.5, treeSegments: 7, viewDistance: 420, particles: 120,
-    lodNear: 60, lodDetail: 40, crowdDensity: 0.5, crowdNear: 30, shadowDist: 0,
+    lodNear: 60, lodDetail: 40, crowdDensity: 0.45, crowdNear: 20, crowdMid: 60, shadowDist: 0,
   },
   medium: {
     label: '보통 (노트북)', maxPixelRatio: 1.5, antialias: true, shadows: true, shadowMapSize: 1024,
-    terrainSpacing: 3, treeDensity: 1, treeSegments: 10, viewDistance: 620, particles: 260,
-    lodNear: 110, lodDetail: 70, crowdDensity: 1, crowdNear: 55, shadowDist: 70,
+    terrainSpacing: 4, treeDensity: 1, treeSegments: 10, viewDistance: 620, particles: 260,
+    lodNear: 110, lodDetail: 70, crowdDensity: 0.72, crowdNear: 30, crowdMid: 95, shadowDist: 70,
   },
   high: {
     label: '높음 (고성능 PC)', maxPixelRatio: 2, antialias: true, shadows: true, shadowMapSize: 2048,
     terrainSpacing: 2.5, treeDensity: 1.5, treeSegments: 14, viewDistance: 900, particles: 420,
-    lodNear: 170, lodDetail: 110, crowdDensity: 1, crowdNear: 90, shadowDist: 110,
+    lodNear: 170, lodDetail: 110, crowdDensity: 1, crowdNear: 50, crowdMid: 160, shadowDist: 110,
   },
 };
 

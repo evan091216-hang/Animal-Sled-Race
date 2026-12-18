@@ -31,16 +31,16 @@
     "snow": {
       "name": "눈",
       "friction": 0.3,
-      "grip": 0.9,
-      "topSpeedMul": 1.0,
-      "color": "#f2f6fb"
+      "grip": 0.85,
+      "topSpeedMul": 0.98,
+      "color": "#f6f9fc"
     },
     "ice": {
       "name": "얼음",
-      "friction": 0.1,
-      "grip": 0.35,
+      "friction": 0.08,
+      "grip": 0.5,
       "topSpeedMul": 1.06,
-      "color": "#cfe9f5"
+      "color": "#d4ecf7"
     },
     "sand": {
       "name": "모래",
@@ -83,6 +83,13 @@
       "grip": 0.8,
       "topSpeedMul": 0.7,
       "color": "#6f9a4a"
+    },
+    "packed_snow": {
+      "name": "다진 눈",
+      "friction": 0.22,
+      "grip": 0.85,
+      "topSpeedMul": 1.0,
+      "color": "#f3f7fb"
     }
   },
   "courses": [
@@ -94,8 +101,9 @@
         "grass": "#7fae52",
         "grassDark": "#4f7f3a",
         "rock": "#8d8f8a",
-        "sky": "#9fd4f0",
-        "horizon": "#e6f2ea"
+        "sky": "#8fcdf0",
+        "horizon": "#e8f3f6",
+        "snow": "#f3f7fb"
       },
       "stage": "단계 1: 앞부분(평지, 내리막, 커브)만",
       "startWidth": 34,
@@ -106,14 +114,14 @@
           "turn": 0,
           "grade": 0,
           "width": 34,
-          "surface": "dirt"
+          "surface": "packed_snow"
         },
         {
           "length": 60,
           "turn": 0,
           "grade": -0.03,
           "width": 30,
-          "surface": "dirt"
+          "surface": "packed_snow"
         },
         {
           "name": "내리막 산길",
@@ -121,21 +129,21 @@
           "turn": -25,
           "grade": -0.11,
           "width": 28,
-          "surface": "dirt"
+          "surface": "packed_snow"
         },
         {
           "length": 160,
           "turn": 15,
           "grade": -0.12,
           "width": 28,
-          "surface": "dirt"
+          "surface": "packed_snow"
         },
         {
           "length": 60,
           "turn": 0,
           "grade": -0.04,
           "width": 24,
-          "surface": "wet_grass"
+          "surface": "packed_snow"
         },
         {
           "name": "숲속 급커브",
@@ -143,29 +151,29 @@
           "turn": 65,
           "grade": -0.03,
           "width": 18,
-          "surface": "dirt"
+          "surface": "packed_snow"
         },
         {
           "length": 120,
           "turn": -85,
           "grade": -0.02,
           "width": 18,
-          "surface": "dirt"
+          "surface": "packed_snow"
         },
         {
           "length": 100,
           "turn": 55,
           "grade": -0.02,
           "width": 20,
-          "surface": "dirt"
+          "surface": "packed_snow"
         },
         {
-          "name": "호수 옆 평지",
+          "name": "호수 옆 얼음 직선",
           "length": 220,
           "turn": -10,
           "grade": 0,
           "width": 28,
-          "surface": "grass"
+          "surface": "ice"
         },
         {
           "name": "구간 끝",
@@ -173,7 +181,7 @@
           "turn": 0,
           "grade": 0,
           "width": 30,
-          "surface": "dirt"
+          "surface": "packed_snow"
         }
       ],
       "features": [
@@ -185,7 +193,7 @@
           "name": "자연 점프 둔덕"
         }
       ],
-      "startLine": 20,
+      "startLine": 50,
       "finishLine": 1230,
       "scoreboards": [],
       "stands": [
@@ -193,68 +201,79 @@
           "name": "출발 스타디움",
           "type": "grandstand",
           "s": -10,
-          "length": 80,
+          "length": 110,
           "side": "both",
-          "rows": 8,
-          "depth": 14,
-          "roof": "#ff8a5b"
+          "rows": 10,
+          "roof": "#ff8a5b",
+          "big": true
         },
         {
-          "name": "내리막 응원 구역",
-          "type": "crowd",
-          "s": 250,
-          "length": 70,
-          "side": "right",
-          "rows": 3,
-          "depth": 7
+          "name": "출발 직선 관중석",
+          "type": "grandstand",
+          "s": 100,
+          "length": 190,
+          "side": "both",
+          "rows": 6
+        },
+        {
+          "name": "내리막 왼쪽 관중석",
+          "type": "grandstand",
+          "s": 290,
+          "length": 110,
+          "side": "left",
+          "rows": 6
         },
         {
           "name": "점프 둔덕 관중석",
           "type": "grandstand",
-          "s": 440,
-          "length": 60,
-          "side": "left",
-          "rows": 6,
-          "depth": 11,
+          "s": 400,
+          "length": 170,
+          "side": "both",
+          "rows": 7,
           "roof": "#4dabf7"
         },
         {
-          "name": "급커브 응원 구역",
-          "type": "crowd",
-          "s": 660,
-          "length": 90,
-          "side": "left",
-          "rows": 3,
-          "depth": 7
+          "name": "커브 입구 관중석",
+          "type": "grandstand",
+          "s": 570,
+          "length": 70,
+          "side": "right",
+          "rows": 6
         },
         {
           "name": "급커브 관중석",
           "type": "grandstand",
-          "s": 780,
-          "length": 70,
-          "side": "right",
-          "rows": 6,
-          "depth": 11,
+          "s": 640,
+          "length": 260,
+          "side": "both",
+          "rows": 7,
           "roof": "#ffd93d"
         },
         {
-          "name": "호수 옆 응원 구역",
-          "type": "crowd",
-          "s": 980,
-          "length": 110,
+          "name": "호수 쪽 관중석",
+          "type": "grandstand",
+          "s": 900,
+          "length": 90,
+          "side": "left",
+          "rows": 6
+        },
+        {
+          "name": "얼음 직선 관중석",
+          "type": "grandstand",
+          "s": 990,
+          "length": 150,
           "side": "both",
-          "rows": 3,
-          "depth": 7
+          "rows": 6
         },
         {
           "name": "결승 스타디움",
           "type": "grandstand",
-          "s": 1170,
-          "length": 95,
+          "s": 1140,
+          "length": 135,
           "side": "both",
-          "rows": 8,
-          "depth": 14,
-          "roof": "#5b9bff"
+          "rows": 10,
+          "roof": "#5b9bff",
+          "big": true
         }
       ],
       "crowdBanners": [
@@ -264,7 +283,43 @@
         "오늘의 주인공!",
         "끝까지 가자!",
         "씽씽 달려라!"
-      ]
+      ],
+      "trackStyle": {
+        "_note": "모든 코스는 스타디움형 트랙: 양옆에 봅슬레이처럼 휘어 올라가는 뱅크 벽과 쿠션 난간",
+        "bankWidth": 2.4,
+        "bankHeight": 1.5,
+        "railWidth": 0.6,
+        "railHeight": 0.35,
+        "railColors": [
+          "#e8453c",
+          "#ffffff"
+        ],
+        "bankColor": "#cfe6f2",
+        "laneLine": "#7cb7e0"
+      },
+      "screens": [
+        {
+          "s": 60,
+          "side": "left",
+          "label": "출발 전광판"
+        },
+        {
+          "s": 720,
+          "side": "right",
+          "label": "커브 전광판"
+        },
+        {
+          "s": 1200,
+          "side": "right",
+          "label": "결승 전광판"
+        }
+      ],
+      "startGrid": {
+        "rows": 4,
+        "cols": 2,
+        "spacing": 9,
+        "firstRowS": 14
+      }
     },
     {
       "id": "snow",

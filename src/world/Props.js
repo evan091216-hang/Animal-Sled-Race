@@ -109,11 +109,6 @@ function flower() {
   return merge([stem, head, core]);
 }
 
-function courseFlag() {
-  const pole = paint(new THREE.CylinderGeometry(0.06, 0.06, 2.2, 6).translate(0, 1.1, 0), '#f6f1e6');
-  const flag = paint(new THREE.ConeGeometry(0.45, 0.9, 4).rotateZ(-Math.PI / 2).translate(0.42, 1.85, 0), '#ffffff');
-  return merge([pole, flag]);
-}
 
 /* ---------- 배치 ---------- */
 
@@ -131,7 +126,6 @@ export function buildProps(course, quality) {
     log: [fallenLog(), fallenLog()],
     grass: [grassTuft(), null],
     flower: [flower(), null],
-    flag: [courseFlag(), courseFlag()],
   };
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const colliders = [];
@@ -141,11 +135,12 @@ export function buildProps(course, quality) {
   const col = new THREE.Color();
   const chunks = [];
   const chunkLen = 60;
-  const flagColors = ['#ff6b6b', '#ffd93d', '#4dabf7', '#69db7c', '#f783ac'];
   const flowerColors = ['#ffffff', '#ffd6e7', '#fff3a3', '#c9b6ff', '#ff9fb2'];
 
   /** 코스 옆 위치 하나를 뽑는다. 트랙·관중석과 겹치면 null */
+  const WO = course.wallOuter + 2; // 벽과 레일 바깥부터 심는다
   const spot = (s0, s1, minEdge, maxEdge, pow = 1) => {
+    minEdge += WO; maxEdge += WO;
     const s = s0 + R() * (s1 - s0);
     const f = course.frameAt(s);
     const side = R() < 0.5 ? -1 : 1;
@@ -156,7 +151,7 @@ export function buildProps(course, quality) {
     const xe = Math.abs(q.d) - q.width / 2;
     if (xe < minEdge * 0.8) return null; // 커브 안쪽에서 다른 트랙 구간과 겹침
     if (course.standMask(q.s, q.d, xe) > 0.05) return null;
-    return { x, y: course.terrainHeight(x, z, q), z, edge: xe, s: q.s };
+    return { x, y: course.terrainHeight(x, z, q), z, edge: xe - WO, s: q.s };
   };
 
   for (let s0 = 0; s0 < course.length; s0 += chunkLen) {
@@ -210,17 +205,6 @@ export function buildProps(course, quality) {
       if (!p) continue;
       L.flower.near.push({ ...p, y: p.y - 0.05, scale: 0.8 + R() * 0.7, rot: R() * 6.28, color: flowerColors[Math.floor(R() * flowerColors.length)] });
     }
-    // 코스 깃발 (20m마다 양쪽)
-    for (let s = Math.ceil(Math.max(s0, 10) / 20) * 20; s < s1; s += 20) {
-      const f = course.frameAt(s);
-      for (const side of [-1, 1]) {
-        const d = side * (f.width / 2 + 1.0);
-        const x = f.x + f.rx * d, z = f.z + f.rz * d;
-        q.d = d; q.width = f.width; q.cy = f.y; q.s = s;
-        L.flag.near.push({ x, y: course.terrainHeight(x, z, q), z, scale: 1, rot: Math.atan2(f.tx, f.tz) + (side > 0 ? Math.PI : 0), color: flagColors[(s / 20) % flagColors.length] });
-      }
-    }
-
     // ---- 청크의 메시 만들기 ----
     const chunk = { hi: [], lo: [], detail: [], far: [], center: new THREE.Vector3(), radius: 0 };
     const all = [];
@@ -241,11 +225,11 @@ export function buildProps(course, quality) {
       group.add(im);
       return im;
     };
-    for (const type of ['conifer', 'round', 'bush', 'rock', 'log', 'flag']) {
+    for (const type of ['conifer', 'round', 'bush', 'rock', 'log']) {
       const near = L[type].near;
       if (near.length) {
         all.push(...near);
-        const hi = make(G[type][0], near, type !== 'flag');
+        const hi = make(G[type][0], near, true);
         const lo = make(G[type][1], near, false);
         if (hi) chunk.hi.push(hi);
         if (lo) chunk.lo.push(lo);

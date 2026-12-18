@@ -172,25 +172,35 @@ export class Course {
     return best;
   }
 
+  /** 트랙 단면 설정 (courses.json trackStyle) */
+  get style() {
+    return this._style ||= Object.assign({ bankWidth: 2.4, bankHeight: 1.5, railWidth: 0.6, railHeight: 0.35 }, this.def.trackStyle || {});
+  }
+
+  /** 레인 가장자리에서 벽 바깥면까지의 거리 */
+  get wallOuter() { return this.style.bankWidth + this.style.railWidth; }
+
   /**
-   * 지형 높이. 트랙 위는 평평(중심 높이), 바깥은 둔덕 → 계곡 비탈 → 언덕.
-   * 계곡 모양이라서 코스 밖으로 나가도 자연스럽게 트랙 쪽으로 밀려 돌아온다.
+   * 지형 높이 (x = 트랙 레인 가장자리에서 떨어진 거리)
+   * 레인(평평) → 뱅크(휘어 올라감) → 난간 위 → 바깥: 관중석 자리는 평평, 그 뒤로 언덕.
    */
   terrainHeight(px, pz, q) {
-    const x = Math.abs(q.d) - q.width / 2; // 트랙 가장자리에서 떨어진 거리
+    const x = Math.abs(q.d) - q.width / 2;
     if (x <= 0) return q.cy;
-    const berm = 1.1 * smoothstep(0.4, 4, x);
-    const far = Math.max(0, x - 5);
+    const st = this.style;
+    if (x <= st.bankWidth) return q.cy + st.bankHeight * (x / st.bankWidth) ** 2;
+    if (x <= this.wallOuter) return q.cy + st.bankHeight + st.railHeight;
+    const xo = x - this.wallOuter;
+    const far = Math.max(0, xo - 3);
     const valley = 0.1 * far + 0.0016 * far * far;
     const n = valueNoise2(px * 0.025, pz * 0.025) * 0.65 + valueNoise2(px * 0.08, pz * 0.08) * 0.35;
-    const hills = (n - 0.5) * 7 * smoothstep(6, 40, x);
-    // 관중석 자리는 평평하게 다진다
+    const hills = (n - 0.5) * 7 * smoothstep(4, 40, xo);
     const flat = 1 - this.standMask(q.s, q.d, x);
-    return q.cy + berm + (valley + Math.max(-0.5, hills)) * flat;
+    return q.cy + (valley + Math.max(-0.5, hills)) * flat;
   }
 
   /**
-   * 관중석·응원 구역 (courses.json의 stands). 0~1: 1이면 그 자리는 관중석이라
+   * 관중석 자리 (courses.json의 stands). 0~1: 1이면 관중석이라
    * 지형을 평평하게 하고 나무를 심지 않는다.
    */
   standMask(s, d, x) {
@@ -201,17 +211,22 @@ export class Course {
       if (st.side !== 'both' && st.side !== side) continue;
       const a = smoothstep(st.s - 14, st.s - 2, s) * (1 - smoothstep(st.s + st.length + 2, st.s + st.length + 14, s));
       if (a <= 0) continue;
-      const depth = st.depth ?? 12;
+      const depth = this.standDepth(st);
       const b = 1 - smoothstep(depth + 2, depth + 12, x);
       m = Math.max(m, a * b);
     }
     return m;
   }
 
-  /** 렌더링용: 트랙 아래로 살짝 내린 지형 높이 (트랙 메시와 겹치지 않게) */
+  /** 관중석이 레인 가장자리에서 차지하는 깊이 */
+  standDepth(st) {
+    return this.wallOuter + 1.0 + st.rows * 1.3 + 1.5;
+  }
+
+  /** 렌더링용: 트랙·벽 아래는 지형을 내려서 트랙 메시와 겹치지 않게 */
   terrainRenderHeight(px, pz, q) {
     const x = Math.abs(q.d) - q.width / 2;
-    if (x <= 0.2) return q.cy - 0.35;
+    if (x <= this.wallOuter + 0.3) return q.cy - 0.5;
     return this.terrainHeight(px, pz, q);
   }
 }

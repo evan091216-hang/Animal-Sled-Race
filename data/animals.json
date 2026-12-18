@@ -57,7 +57,11 @@
           "ability": "M02",
           "abilityName": "대형 점프대"
         }
-      ]
+      ],
+      "team": {
+        "color": "#ff7a59",
+        "number": 1
+      }
     },
     {
       "id": "fox",
@@ -110,7 +114,11 @@
           "ability": "M13",
           "abilityName": "내리막 깎기"
         }
-      ]
+      ],
+      "team": {
+        "color": "#ff9f1c",
+        "number": 2
+      }
     },
     {
       "id": "penguin",
@@ -163,7 +171,11 @@
           "ability": "M11",
           "abilityName": "물길"
         }
-      ]
+      ],
+      "team": {
+        "color": "#3d8bfd",
+        "number": 3
+      }
     },
     {
       "id": "bear",
@@ -216,7 +228,11 @@
           "ability": "M16",
           "abilityName": "숨은 길 열기"
         }
-      ]
+      ],
+      "team": {
+        "color": "#8d6e63",
+        "number": 4
+      }
     },
     {
       "id": "wolf",
@@ -270,7 +286,11 @@
           "ability": "M16",
           "abilityName": "숨은 길 열기"
         }
-      ]
+      ],
+      "team": {
+        "color": "#6c7a89",
+        "number": 5
+      }
     },
     {
       "id": "deer",
@@ -323,7 +343,11 @@
           "ability": "M07",
           "abilityName": "다리"
         }
-      ]
+      ],
+      "team": {
+        "color": "#2fb57a",
+        "number": 6
+      }
     },
     {
       "id": "otter",
@@ -378,7 +402,11 @@
           "ability": "M06",
           "abilityName": "진흙 웅덩이"
         }
-      ]
+      ],
+      "team": {
+        "color": "#00a6a6",
+        "number": 7
+      }
     },
     {
       "id": "camel",
@@ -432,7 +460,11 @@
           "ability": "M18",
           "abilityName": "푹신 착지 매트"
         }
-      ]
+      ],
+      "team": {
+        "color": "#e0b04a",
+        "number": 8
+      }
     },
     {
       "id": "lion",
@@ -486,7 +518,11 @@
           "ability": "M15",
           "abilityName": "길 넓히기"
         }
-      ]
+      ],
+      "team": {
+        "color": "#f4c430",
+        "number": 9
+      }
     },
     {
       "id": "panda",
@@ -539,7 +575,11 @@
           "ability": "M08",
           "abilityName": "장애물 정리"
         }
-      ]
+      ],
+      "team": {
+        "color": "#5c6bc0",
+        "number": 10
+      }
     },
     {
       "id": "cat",
@@ -592,7 +632,11 @@
           "ability": "M16",
           "abilityName": "숨은 길 열기"
         }
-      ]
+      ],
+      "team": {
+        "color": "#ff5d8f",
+        "number": 11
+      }
     },
     {
       "id": "frog",
@@ -646,7 +690,11 @@
           "ability": "M11",
           "abilityName": "물길"
         }
-      ]
+      ],
+      "team": {
+        "color": "#4caf50",
+        "number": 12
+      }
     },
     {
       "id": "zebra",
@@ -701,7 +749,11 @@
           "ability": "M05",
           "abilityName": "부스터 패드"
         }
-      ]
+      ],
+      "team": {
+        "color": "#212121",
+        "number": 13
+      }
     },
     {
       "id": "polar_bear",
@@ -754,7 +806,11 @@
           "ability": "M10",
           "abilityName": "가드레일"
         }
-      ]
+      ],
+      "team": {
+        "color": "#29b6f6",
+        "number": 14
+      }
     },
     {
       "id": "pig",
@@ -808,7 +864,11 @@
           "ability": "M01",
           "abilityName": "램프"
         }
-      ]
+      ],
+      "team": {
+        "color": "#f06292",
+        "number": 15
+      }
     },
     {
       "id": "puppy",
@@ -861,7 +921,11 @@
           "ability": "M16",
           "abilityName": "숨은 길 열기"
         }
-      ]
+      ],
+      "team": {
+        "color": "#ffb300",
+        "number": 16
+      }
     },
     {
       "id": "duck",
@@ -914,7 +978,11 @@
           "ability": "M07",
           "abilityName": "다리"
         }
-      ]
+      ],
+      "team": {
+        "color": "#fdd835",
+        "number": 17
+      }
     },
     {
       "id": "raccoon",
@@ -968,7 +1036,11 @@
           "ability": "M06",
           "abilityName": "진흙 웅덩이"
         }
-      ]
+      ],
+      "team": {
+        "color": "#7e57c2",
+        "number": 18
+      }
     },
     {
       "id": "squirrel",
@@ -1021,7 +1093,11 @@
           "ability": "M18",
           "abilityName": "푹신 착지 매트"
         }
-      ]
+      ],
+      "team": {
+        "color": "#d2691e",
+        "number": 19
+      }
     },
     {
       "id": "tiger",
@@ -1075,7 +1151,11 @@
           "ability": "M05",
           "abilityName": "부스터 패드"
         }
-      ]
+      ],
+      "team": {
+        "color": "#ef6c00",
+        "number": 20
+      }
     }
   ]
 }

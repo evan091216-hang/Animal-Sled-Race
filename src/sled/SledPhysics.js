@@ -54,7 +54,8 @@ export class SledPhysics {
     const q = this.course.query(this.x, this.z, this.hint, this.q);
     this.hint = q.index;
     const hw = q.width / 2;
-    this.offTrack = Math.abs(q.d) > hw;
+    // 뱅크 위도 트랙이다. 벽 너머(점프로 넘어간 경우 등)만 코스 밖
+    this.offTrack = Math.abs(q.d) > hw + this.course.style.bankWidth;
     const surf = this.surfaces[this.offTrack ? 'offroad' : q.surface] || this.surfaces.dirt;
 
     let fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
@@ -156,8 +157,9 @@ export class SledPhysics {
     this.x += this.vx * dt;
     this.z += this.vz * dt;
 
-    // ---- 충돌 (나무, 바위) ----
+    // ---- 충돌 (나무, 바위, 트랙 벽) ----
     this.#collide(q.s);
+    this.#wall();
 
     // ---- 높이: 땅에 붙기 / 점프 / 착지 ----
     const g = this.groundAt(this.x, this.z);
@@ -173,7 +175,7 @@ export class SledPhysics {
         const groundVy = (g - this.y) / dt;
         // 땅이 중력보다 빨리 꺼지면(둔덕 끝) 공중으로 뜬다.
         // 직전 스텝의 지면 속도(gvy)와 비교한다. 착지 직후 한 스텝은 비교하지 않는다.
-        if (this.gvy !== undefined && groundVy < this.gvy - Math.max(p.airGravity * dt * 1.15, 1.0) && vf > 8) {
+        if (this.gvy !== undefined && groundVy < this.gvy - Math.max(p.airGravity * dt * 1.15, 1.0) && vf > 8 && Math.abs(q.d) < q.width / 2) { // 뱅크(벽 비탈)에서는 뜨지 않는다
           this.grounded = false;
           this.airTime = 0;
           this.hopForDrift = false;
@@ -252,6 +254,35 @@ export class SledPhysics {
 
   addBoost(v) {
     this.boost = Math.min(this.p.boostSlots, this.boost + v);
+  }
+
+  /** 트랙 양옆 벽: 뱅크는 타고 올라갈 수 있지만 난간은 넘지 못한다 */
+  #wall() {
+    const c = this.course;
+    const q = c.query(this.x, this.z, this.hint, this._wq || (this._wq = {}));
+    const limit = q.width / 2 + c.style.bankWidth - this.p.wallMargin;
+    const over = Math.abs(q.d) - limit;
+    if (over <= 0) return;
+    const side = Math.sign(q.d);
+    const rx = -q.tz, rz = q.tx; // 오른쪽
+    this.x -= rx * side * over;
+    this.z -= rz * side * over;
+    // 벽 쪽으로 향하는 속도는 튕겨 내고, 긁힌 만큼 조금 느려진다
+    const vn = (this.vx * rx + this.vz * rz) * side;
+    if (vn > 0) {
+      this.vx -= rx * side * vn * (1 + this.p.wallBounce);
+      this.vz -= rz * side * vn * (1 + this.p.wallBounce);
+      // 뱅크를 타고 오르던 위 방향 속도로 하늘로 튀지 않도록 다음 스텝의 이륙 판정을 건너뛴다
+      if (this.grounded) this.gvy = undefined;
+      const keep = 1 - Math.min(0.5, (vn / 25) * this.p.wallLoss);
+      this.vx *= keep; this.vz *= keep;
+      // 썰매 머리를 벽과 나란하게 조금 돌려서 튕겨 나가게 한다
+      const ty = Math.atan2(q.tx, q.tz);
+      let dy = ty - this.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+      if (Math.abs(dy) < Math.PI / 2) this.yaw += dy * Math.min(0.5, vn / 30);
+      if (vn > 5) { this.events.push('wall'); this.drifting = false; }
+      else if (vn > 1.5) this.events.push('scrape');
+    }
   }
 
   #collide(s) {

@@ -34,22 +34,22 @@ function lineTexture() {
 /** 출발/도착 아치: 두 기둥 + 둥근 아치 + 현수막 + 바닥 줄무늬 선 */
 export function buildGate(course, s, text, colors) {
   const f = course.frameAt(s);
-  const hw = f.width / 2 + 1.5;
+  const hw = f.width / 2 + course.wallOuter + 0.9; // 벽 바깥에 기둥
   const g = new THREE.Group();
   const lam = (c) => new THREE.MeshLambertMaterial({ color: c });
-  const pillarGeo = new THREE.CylinderGeometry(0.55, 0.7, 7, 16);
+  const pillarGeo = new THREE.CylinderGeometry(0.6, 0.75, 9, 16);
   for (const side of [-1, 1]) {
     const p = new THREE.Mesh(pillarGeo, lam(colors.pillar));
-    p.position.set(side * hw, 3.5, 0);
+    p.position.set(side * hw, 4.5, 0);
     p.castShadow = true;
     g.add(p);
     // 기둥 위 공 장식
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.9, 20, 14), lam(colors.accent));
-    ball.position.set(side * hw, 7.4, 0);
+    ball.position.set(side * hw, 9.4, 0);
     g.add(ball);
   }
   const arch = new THREE.Mesh(new THREE.TorusGeometry(hw, 0.45, 12, 48, Math.PI), lam(colors.arch));
-  arch.position.y = 7;
+  arch.position.y = 9;
   arch.scale.y = 0.35;
   arch.castShadow = true;
   g.add(arch);
@@ -57,7 +57,7 @@ export function buildGate(course, s, text, colors) {
     new THREE.PlaneGeometry(Math.min(hw * 1.5, 26), 3.2),
     new THREE.MeshBasicMaterial({ map: bannerTexture(text, colors.banner, '#ffffff'), side: THREE.DoubleSide }),
   );
-  banner.position.y = 6.2;
+  banner.position.y = 8.2;
   g.add(banner);
   // 줄줄이 삼각 깃발
   const pennant = new THREE.ConeGeometry(0.35, 0.8, 3);
@@ -66,7 +66,7 @@ export function buildGate(course, s, text, colors) {
     const t = i / 14;
     const x = -hw + 2 * hw * t;
     const m = new THREE.Mesh(pennant, lam(pc[i % pc.length]));
-    m.position.set(x, 4.6 - Math.sin(t * Math.PI) * -0.6 + 0.4, 0.3);
+    m.position.set(x, 6.2 - Math.sin(t * Math.PI) * 0.5, 0.3);
     m.rotation.x = Math.PI;
     g.add(m);
   }
@@ -76,7 +76,7 @@ export function buildGate(course, s, text, colors) {
     new THREE.MeshLambertMaterial({ map: lineTexture() }),
   );
   line.rotation.x = -Math.PI / 2;
-  line.position.y = 0.05;
+  line.position.y = 0.06;
   line.receiveShadow = true;
   g.add(line);
 

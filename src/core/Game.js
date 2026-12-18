@@ -11,6 +11,7 @@ import { buildProps } from '../world/Props.js';
 import { buildSky } from '../world/Sky.js';
 import { buildGate } from '../world/Gate.js';
 import { buildStadium } from '../world/Stadium.js';
+import { buildTrackDressing } from '../world/TrackDressing.js';
 import { SledPhysics } from '../sled/SledPhysics.js';
 import { SledView } from '../sled/SledModel.js';
 import { SledFx } from '../sled/SledFx.js';
@@ -58,6 +59,9 @@ export class Game {
     this.scene.add(buildGate(this.course, def.finishLine, '구간 끝', { pillar: '#f2e3c6', arch: '#5b9bff', accent: '#ff6b9d', banner: '#5a6cd8' }));
     this.stadium = buildStadium(this.course, animalsData.animals, this.quality);
     this.scene.add(this.stadium.group);
+    this.dressing = buildTrackDressing(this.course);
+    this.scene.add(this.dressing.group);
+    this.startSlot = this.dressing.slots[0] || { s: def.startLine - 12, d: 0 };
 
     // ---- 팀 (단계 5 전까지는 설정 화면에서 고른다) ----
     this.sel = { animal: Math.max(0, this.animals.findIndex((a) => a.id === 'puppy')), driver: 0, companion: 1 };
@@ -67,6 +71,7 @@ export class Game {
     this.input = new Input();
     const animal = this.animals[this.sel.animal];
     this.physics = new SledPhysics(this.course, this.props, physicsParams(sledData, teamStats(animal, this.sel.driver), animal.passive), coursesData.surfaces);
+    this.physics.reset(this.startSlot.s, this.startSlot.d);
     this.view = new SledView(animal, animal);
     this.scene.add(this.view.root);
     this.fx = new SledFx(this.scene, this.quality.particles);
@@ -86,6 +91,7 @@ export class Game {
     this.clock = 0;
     this.acc = 0;
     this.last = performance.now();
+    this.screenTimer = 0;
 
     this.debugTick = null;
     if (this.debug) import('./Debug.js').then((m) => { this.debugTick = m.setupDebug(this); });
@@ -144,6 +150,7 @@ export class Game {
     this.stadium.update(dt || 1 / 60, this.camera.position, this.view.root.position);
     const surf = this.course.surfaces[ph.offTrack ? 'offroad' : ph.q.surface];
     this.fx.update(ph, dt, surf?.color || '#b48a5a');
+    this.updateScreens(dt);
 
     const progress = (ph.q.s - this.course.def.startLine) / (this.course.def.finishLine - this.course.def.startLine);
     this.hud.update(dt, {
@@ -164,8 +171,29 @@ export class Game {
         const tier = +e.split(':')[1];
         this.hud.toast(['미니 터보!', '슈퍼 터보!', '울트라 터보!'][tier], 1);
       } else if (e === 'respawn') this.hud.toast('트랙으로 돌아왔어요', 1.2);
+      else if (e === 'wall') { this.rig.bump(0.55); this.fx.burst(ph.x, ph.y + 0.4, ph.z, '#ffffff', 18); this.hud.toast('쿵! 벽에 부딪혔어요', 0.8); }
+      else if (e === 'scrape') { this.rig.bump(0.12); this.fx.burst(ph.x, ph.y + 0.3, ph.z, '#ffe08a', 6); }
     }
     ph.events.length = 0;
+  }
+
+  /** 경기장 대형 전광판: 0.25초마다 다시 그린다 */
+  updateScreens(dt) {
+    this.screenTimer -= dt;
+    if (this.screenTimer > 0) return;
+    this.screenTimer = 0.25;
+    const animal = this.animals[this.sel.animal];
+    const L = this.lap;
+    const t = L.running ? this.clock - L.start : L.time;
+    const fmt = (v) => (v == null ? '--.--' : `${Math.floor(v / 60)}:${(v % 60).toFixed(2).padStart(5, '0')}`);
+    this.stadium.drawScreen({
+      course: this.course.def.name,
+      team: `${animal.team?.number ?? ''}번 ${animal.name} 팀`,
+      teamColor: animal.team?.color,
+      time: fmt(t),
+      speed: `${Math.round(this.physics.speed * 3.6)} km/h`,
+      extra: this.best != null ? `최고 ${fmt(this.best)}` : '',
+    });
   }
 
   updateLap(dt) {
@@ -185,7 +213,7 @@ export class Game {
       if (L.finishTimer <= 0) {
         L.finished = false;
         ph.boost = 0;
-        ph.reset(def.startLine - 12, 0);
+        ph.reset(this.startSlot.s, this.startSlot.d);
         this.rig.inited = false;
       }
     }
