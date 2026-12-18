@@ -32,9 +32,10 @@ export function buildSky(scene, course, palette, quality) {
     sun.castShadow = true;
     sun.shadow.mapSize.set(quality.shadowMapSize, quality.shadowMapSize);
     const cam = sun.shadow.camera;
-    cam.left = -55; cam.right = 55; cam.top = 55; cam.bottom = -55; cam.near = 1; cam.far = 320;
+    cam.left = -50; cam.right = 50; cam.top = 50; cam.bottom = -50; cam.near = 1; cam.far = 320;
     sun.shadow.bias = -0.0006;
     sun.shadow.normalBias = 0.04;
+    sun.shadow.radius = 3; // 그림자 가장자리를 부드럽게
   }
   group.add(sun);
   group.add(sun.target);

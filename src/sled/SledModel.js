@@ -185,6 +185,23 @@ export class SledView {
     this.companion = makePlaceholderAnimal(companionAnimal, 0.76, { helmet: team.color });
     this.companion.position.set(0, 0.78, -0.62);
     this.body.add(this.driver, this.companion);
+    this.root.traverse((o) => { if (o.isMesh && !o.material.transparent) o.castShadow = true; });
+  }
+
+  /** 실시간 그림자를 끈 품질(모바일)에서도 썰매가 땅에 붙어 보이도록 둥근 그림자를 깐다 */
+  addBlobShadow() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+    gr.addColorStop(0, 'rgba(40,60,80,0.55)'); gr.addColorStop(1, 'rgba(40,60,80,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 4.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2;
+    m.position.y = 0.05;
+    m.renderOrder = 1;
+    this.blob = m;
+    this.root.add(m);
   }
 
   /** 물리 상태를 화면에 반영 */
@@ -217,6 +234,7 @@ export class SledView {
     const hd = this.driver.userData.head;
     if (hd) hd.rotation.y = -ph.steer * 0.35;
 
+    if (this.blob) this.blob.material.opacity = ph.grounded ? 1 : 0.5;
     // 부스터 분사구
     const boosting = ph.boostTime > 0;
     for (const n of this.sled.userData.nozzles) {

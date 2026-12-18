@@ -39,10 +39,10 @@ export class Game {
     r.toneMapping = THREE.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.05;
     r.shadowMap.enabled = this.quality.shadows;
-    r.shadowMap.type = this.qualityName === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+    r.shadowMap.type = THREE.PCFShadowMap; // 가장자리 부드러움은 sun.shadow.radius로
     root.appendChild(r.domElement);
     this.renderer = r;
-    this.dynRes = new DynamicResolution(r, this.quality.maxPixelRatio, 50);
+    this.dynRes = new DynamicResolution(r, this.quality.maxPixelRatio, 45);
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.3, this.quality.viewDistance);
@@ -74,6 +74,7 @@ export class Game {
     this.physics.reset(this.startSlot.s, this.startSlot.d);
     this.view = new SledView(animal, animal);
     this.scene.add(this.view.root);
+    if (!this.quality.shadows) this.view.addBlobShadow();
     this.fx = new SledFx(this.scene, this.quality.particles);
     this.rig = new CameraRig(this.camera);
 
@@ -96,6 +97,7 @@ export class Game {
     this.debugTick = null;
     if (this.debug) import('./Debug.js').then((m) => { this.debugTick = m.setupDebug(this); });
 
+    this.sharpenTextures();
     window.__game = this; // 테스트와 디버깅용
     this.resize();
     r.setAnimationLoop(() => this.frame());
@@ -109,6 +111,15 @@ export class Game {
     this.stadium.setWaiting(animal); // 남은 1마리는 응원석에서 응원
     this.hud.showTeam(animal, stats, this.sel);
     try { localStorage.setItem('asr.team', JSON.stringify(this.sel)); } catch { /* 무시 */ }
+  }
+
+  /** 비스듬히 보이는 글씨와 눈 표면이 흐려지지 않게 모든 텍스처에 비등방성 필터링을 켠다 */
+  sharpenTextures() {
+    const max = Math.min(this.qualityName === 'low' ? 4 : 8, this.renderer.capabilities.getMaxAnisotropy());
+    this.scene.traverse((o) => {
+      const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+      for (const m of mats) if (m.map && m.map.anisotropy < max) { m.map.anisotropy = max; m.map.needsUpdate = true; }
+    });
   }
 
   resize() {

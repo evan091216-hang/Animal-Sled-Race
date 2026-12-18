@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { valueNoise2 } from './noise.js';
+import { makeSnowTexture } from './SurfaceTextures.js';
 
 /**
  * 지형(타일로 나눈 높이맵)과 트랙 바닥(띠 메시)을 만든다.
@@ -97,6 +98,8 @@ function buildTrackRibbon(course, palette) {
   const cols = prof.length;
   const pos = new Float32Array(rows * cols * 3);
   const col = new Float32Array(rows * cols * 3);
+  const uv = new Float32Array(rows * cols * 2);
+  const TILE = 7; // 텍스처 한 장이 덮는 길이(m)
   const surfaces = course.surfaces;
   const bank = new THREE.Color(st.bankColor || '#cfe6f2');
   const wall = new THREE.Color('#e9eef2'), outer = new THREE.Color('#c9d3da');
@@ -113,9 +116,10 @@ function buildTrackRibbon(course, palette) {
       const px = f.x + f.rx * d, pz = f.z + f.rz * d;
       const k = (r * cols + c) * 3;
       pos[k] = px; pos[k + 1] = y; pos[k + 2] = pz;
+      uv[(r * cols + c) * 2] = d / TILE; uv[(r * cols + c) * 2 + 1] = (r * rowStep) / TILE;
       const n = valueNoise2(px * 0.35, pz * 0.35);
       if (P.kind === 'lane') {
-        tmp.copy(sc).multiplyScalar(0.95 + n * 0.07);
+        tmp.copy(sc).multiplyScalar(0.97 + n * 0.04);
         // 썰매 자국처럼 보이는 옅은 줄 + 가장자리 파란 선
         if (Math.abs(P.lane) > 0.97) tmp.lerp(line, 0.75);
         else if (Math.abs(Math.abs(P.lane) - 0.5) < 0.05) tmp.multiplyScalar(0.96);
@@ -135,11 +139,12 @@ function buildTrackRibbon(course, palette) {
   let g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   g.setIndex(idx);
   // 모서리(난간, 바깥면)가 각지게 보이도록 면 법선을 쓴다
   g = g.toNonIndexed();
   g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: makeSnowTexture() }));
   m.receiveShadow = true;
   m.name = 'track';
   return m;
