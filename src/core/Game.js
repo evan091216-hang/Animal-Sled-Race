@@ -1,0 +1,187 @@
+import * as THREE from 'three';
+import animalsData from '../../data/animals.json';
+import coursesData from '../../data/courses.json';
+import sledData from '../../data/sled.json';
+import { PRESETS, loadQualityName, saveQualityName, DynamicResolution } from './Quality.js';
+import { Input } from './Input.js';
+import { CameraRig } from './CameraRig.js';
+import { Course } from '../world/Course.js';
+import { buildTerrain } from '../world/Terrain.js';
+import { buildProps } from '../world/Props.js';
+import { buildSky } from '../world/Sky.js';
+import { buildGate } from '../world/Gate.js';
+import { SledPhysics } from '../sled/SledPhysics.js';
+import { SledView } from '../sled/SledModel.js';
+import { SledFx } from '../sled/SledFx.js';
+import { teamStats, physicsParams } from '../sled/Stats.js';
+import { Hud } from '../ui/Hud.js';
+import { isTouchDevice, setupTouchControls } from '../ui/TouchControls.js';
+
+const STEP = 1 / 120;
+const BEST_KEY = 'asr.best.forest.stage1';
+
+export class Game {
+  constructor(root) {
+    this.root = root;
+    this.isTouch = isTouchDevice();
+    this.qualityName = loadQualityName(this.isTouch ? 'low' : 'medium');
+    this.quality = PRESETS[this.qualityName];
+    this.animals = animalsData.animals;
+    this.sledData = sledData;
+    this.debug = new URL(location.href).searchParams.has('debug');
+
+    // ---- 렌더러 ----
+    const r = new THREE.WebGLRenderer({ antialias: this.quality.antialias, powerPreference: 'high-performance' });
+    r.setSize(innerWidth, innerHeight);
+    r.outputColorSpace = THREE.SRGBColorSpace;
+    r.toneMapping = THREE.ACESFilmicToneMapping;
+    r.toneMappingExposure = 1.05;
+    r.shadowMap.enabled = this.quality.shadows;
+    r.shadowMap.type = this.qualityName === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+    root.appendChild(r.domElement);
+    this.renderer = r;
+    this.dynRes = new DynamicResolution(r, this.quality.maxPixelRatio, 50);
+
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.3, this.quality.viewDistance);
+    addEventListener('resize', () => this.resize());
+
+    // ---- 코스 ----
+    const def = coursesData.courses.find((c) => c.id === 'forest');
+    this.course = new Course(def, coursesData.surfaces);
+    this.sky = buildSky(this.scene, this.course, def.palette, this.quality);
+    this.scene.add(buildTerrain(this.course, def.palette, this.quality));
+    this.props = buildProps(this.course, this.quality);
+    this.scene.add(this.props.group);
+    this.scene.add(buildGate(this.course, def.startLine, '출발', { pillar: '#f2e3c6', arch: '#ff8a5b', accent: '#ffd93d', banner: '#3aa47a' }));
+    this.scene.add(buildGate(this.course, def.finishLine, '구간 끝', { pillar: '#f2e3c6', arch: '#5b9bff', accent: '#ff6b9d', banner: '#5a6cd8' }));
+
+    // ---- 팀 (단계 5 전까지는 설정 화면에서 고른다) ----
+    this.sel = { animal: Math.max(0, this.animals.findIndex((a) => a.id === 'puppy')), driver: 0, companion: 1 };
+    try { Object.assign(this.sel, JSON.parse(localStorage.getItem('asr.team') || '{}')); } catch { /* 무시 */ }
+
+    // ---- 썰매 ----
+    this.input = new Input();
+    const animal = this.animals[this.sel.animal];
+    this.physics = new SledPhysics(this.course, this.props, physicsParams(sledData, teamStats(animal, this.sel.driver), animal.passive), coursesData.surfaces);
+    this.view = new SledView(animal, animal);
+    this.scene.add(this.view.root);
+    this.fx = new SledFx(this.scene, this.quality.particles);
+    this.rig = new CameraRig(this.camera);
+
+    // ---- 화면 ----
+    this.hud = new Hud(root, { animals: this.animals, qualityName: this.qualityName, isTouch: this.isTouch });
+    if (this.isTouch) setupTouchControls(this.input, root);
+    this.hud.bindTeam(this.sel, () => this.applyTeam());
+    this.hud.onQuality((name) => { saveQualityName(name); location.reload(); });
+    this.hud.onAutoThrottle((v) => { this.input.autoThrottle = v; });
+    this.applyTeam();
+
+    this.best = null;
+    try { const b = parseFloat(localStorage.getItem(BEST_KEY)); if (isFinite(b)) this.best = b; } catch { /* 무시 */ }
+    this.lap = { running: false, start: 0, time: null, finished: false, finishTimer: 0 };
+    this.clock = 0;
+    this.acc = 0;
+    this.last = performance.now();
+
+    this.debugTick = null;
+    if (this.debug) import('./Debug.js').then((m) => { this.debugTick = m.setupDebug(this); });
+
+    window.__game = this; // 테스트와 디버깅용
+    this.resize();
+    r.setAnimationLoop(() => this.frame());
+  }
+
+  applyTeam() {
+    const animal = this.animals[this.sel.animal];
+    const stats = teamStats(animal, this.sel.driver, animalsData.driverBonusAmount);
+    this.physics.setParams(physicsParams(sledData, stats, animal.passive));
+    this.view.setRiders(animal, animal);
+    this.hud.showTeam(animal, stats, this.sel);
+    try { localStorage.setItem('asr.team', JSON.stringify(this.sel)); } catch { /* 무시 */ }
+  }
+
+  resize() {
+    this.camera.aspect = innerWidth / innerHeight;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(innerWidth, innerHeight);
+  }
+
+  frame() {
+    const now = performance.now();
+    let dt = Math.min(0.1, (now - this.last) / 1000);
+    this.last = now;
+    this.dynRes.tick(dt);
+
+    const input = this.input.update();
+    if (input.helpPressed) this.hud.toggleHelp();
+    if (input.abilityPressed) this.hud.toast('동료 능력(트랙 변형)은 단계 4에서 추가돼요');
+    const paused = this.hud.helpOpen;
+    if (paused) dt = 0;
+
+    // 고정 간격 물리
+    this.acc += dt;
+    const ph = this.physics;
+    const frozen = this.lap.finished;
+    while (this.acc >= STEP) {
+      const inp = frozen ? { steer: 0, throttle: 0, brake: 1, jumpHeld: false } : input;
+      ph.step(STEP, inp);
+      this.input.consume();
+      this.acc -= STEP;
+    }
+    this.clock += dt;
+    this.handleEvents();
+    this.updateLap(dt);
+
+    this.view.update(ph, dt, this.clock);
+    this.rig.update(ph, dt, (x, z) => ph.groundAt(x, z));
+    this.sky.follow(this.view.root.position, this.camera.position);
+    const surf = this.course.surfaces[ph.offTrack ? 'offroad' : ph.q.surface];
+    this.fx.update(ph, dt, surf?.color || '#b48a5a');
+
+    const progress = (ph.q.s - this.course.def.startLine) / (this.course.def.finishLine - this.course.def.startLine);
+    this.hud.update(dt, {
+      lapTime: this.lap.running ? this.clock - this.lap.start : this.lap.time,
+      best: this.best, speed: ph.speed, boost: ph.boost, slots: ph.p.boostSlots,
+      boosting: ph.boostTime > 0, progress,
+    });
+    this.renderer.render(this.scene, this.camera);
+    if (this.debugTick) this.debugTick(dt);
+  }
+
+  handleEvents() {
+    const ph = this.physics;
+    for (const e of ph.events) {
+      if (e === 'bump') { this.rig.bump(0.8); this.fx.burst(ph.x, ph.y, ph.z, '#c9b38a', 12); }
+      else if (e === 'land_big') { this.rig.bump(0.25); this.fx.burst(ph.x, ph.y, ph.z, '#e8dcc4', 14); this.hud.toast('멋진 착지! 부스터 충전', 1.2); }
+      else if (e.startsWith('miniturbo:')) {
+        const tier = +e.split(':')[1];
+        this.hud.toast(['미니 터보!', '슈퍼 터보!', '울트라 터보!'][tier], 1);
+      } else if (e === 'respawn') this.hud.toast('트랙으로 돌아왔어요', 1.2);
+    }
+    ph.events.length = 0;
+  }
+
+  updateLap(dt) {
+    const ph = this.physics, def = this.course.def, L = this.lap;
+    if (!L.running && !L.finished && ph.q.s >= def.startLine && ph.q.s < def.startLine + 30) {
+      L.running = true; L.start = this.clock; ph.time = 0;
+    }
+    if (L.running && ph.q.s >= def.finishLine) {
+      L.running = false; L.finished = true; L.time = this.clock - L.start; L.finishTimer = 3;
+      const newBest = this.best == null || L.time < this.best;
+      if (newBest) { this.best = L.time; try { localStorage.setItem(BEST_KEY, String(L.time)); } catch { /* 무시 */ } }
+      const t = L.time.toFixed(2);
+      this.hud.banner(`구간 완주! <b>${t}초</b>${newBest ? '<br><span class="nb">최고 기록!</span>' : ''}`, 3);
+    }
+    if (L.finished) {
+      L.finishTimer -= dt;
+      if (L.finishTimer <= 0) {
+        L.finished = false;
+        ph.boost = 0;
+        ph.reset(def.startLine - 12, 0);
+        this.rig.inited = false;
+      }
+    }
+  }
+}

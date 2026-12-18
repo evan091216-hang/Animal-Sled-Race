@@ -1,0 +1,223 @@
+{
+  "surfaces": {
+    "dirt": {
+      "name": "흙",
+      "friction": 0.35,
+      "grip": 1.0,
+      "topSpeedMul": 1.0,
+      "color": "#b48a5a"
+    },
+    "wet_grass": {
+      "name": "젖은 풀",
+      "friction": 0.45,
+      "grip": 0.85,
+      "topSpeedMul": 0.98,
+      "color": "#8fb860"
+    },
+    "grass": {
+      "name": "풀",
+      "friction": 0.5,
+      "grip": 0.92,
+      "topSpeedMul": 0.97,
+      "color": "#9cc56a"
+    },
+    "wood": {
+      "name": "나무 다리",
+      "friction": 0.25,
+      "grip": 0.95,
+      "topSpeedMul": 1.02,
+      "color": "#a0703f"
+    },
+    "snow": {
+      "name": "눈",
+      "friction": 0.3,
+      "grip": 0.9,
+      "topSpeedMul": 1.0,
+      "color": "#f2f6fb"
+    },
+    "ice": {
+      "name": "얼음",
+      "friction": 0.1,
+      "grip": 0.35,
+      "topSpeedMul": 1.06,
+      "color": "#cfe9f5"
+    },
+    "sand": {
+      "name": "모래",
+      "friction": 0.8,
+      "grip": 0.8,
+      "topSpeedMul": 0.9,
+      "color": "#e2c27f"
+    },
+    "shallow_water": {
+      "name": "얕은 물",
+      "friction": 1.2,
+      "grip": 0.7,
+      "topSpeedMul": 0.8,
+      "color": "#6fb3c9"
+    },
+    "mud": {
+      "name": "진흙",
+      "friction": 1.4,
+      "grip": 0.75,
+      "topSpeedMul": 0.75,
+      "color": "#6d5538"
+    },
+    "stone": {
+      "name": "돌바닥",
+      "friction": 0.3,
+      "grip": 1.0,
+      "topSpeedMul": 1.0,
+      "color": "#a7a39a"
+    },
+    "petals": {
+      "name": "꽃잎 길",
+      "friction": 0.32,
+      "grip": 0.95,
+      "topSpeedMul": 1.0,
+      "color": "#f3c6d3"
+    },
+    "offroad": {
+      "name": "코스 밖",
+      "friction": 2.2,
+      "grip": 0.8,
+      "topSpeedMul": 0.7,
+      "color": "#6f9a4a"
+    }
+  },
+  "courses": [
+    {
+      "id": "forest",
+      "name": "숲과 호수",
+      "sled": "log",
+      "palette": {
+        "grass": "#7fae52",
+        "grassDark": "#4f7f3a",
+        "rock": "#8d8f8a",
+        "sky": "#9fd4f0",
+        "horizon": "#e6f2ea"
+      },
+      "stage": "단계 1: 앞부분(평지, 내리막, 커브)만",
+      "startWidth": 34,
+      "segments": [
+        {
+          "name": "출발 평지",
+          "length": 140,
+          "turn": 0,
+          "grade": 0,
+          "width": 34,
+          "surface": "dirt"
+        },
+        {
+          "length": 60,
+          "turn": 0,
+          "grade": -0.03,
+          "width": 30,
+          "surface": "dirt"
+        },
+        {
+          "name": "내리막 산길",
+          "length": 220,
+          "turn": -25,
+          "grade": -0.11,
+          "width": 28,
+          "surface": "dirt"
+        },
+        {
+          "length": 160,
+          "turn": 15,
+          "grade": -0.12,
+          "width": 28,
+          "surface": "dirt"
+        },
+        {
+          "length": 60,
+          "turn": 0,
+          "grade": -0.04,
+          "width": 24,
+          "surface": "wet_grass"
+        },
+        {
+          "name": "숲속 급커브",
+          "length": 110,
+          "turn": 65,
+          "grade": -0.03,
+          "width": 18,
+          "surface": "dirt"
+        },
+        {
+          "length": 120,
+          "turn": -85,
+          "grade": -0.02,
+          "width": 18,
+          "surface": "dirt"
+        },
+        {
+          "length": 100,
+          "turn": 55,
+          "grade": -0.02,
+          "width": 20,
+          "surface": "dirt"
+        },
+        {
+          "name": "호수 옆 평지",
+          "length": 220,
+          "turn": -10,
+          "grade": 0,
+          "width": 28,
+          "surface": "grass"
+        },
+        {
+          "name": "구간 끝",
+          "length": 80,
+          "turn": 0,
+          "grade": 0,
+          "width": 30,
+          "surface": "dirt"
+        }
+      ],
+      "features": [
+        {
+          "type": "kicker",
+          "at": 470,
+          "length": 14,
+          "height": 1.3,
+          "name": "자연 점프 둔덕"
+        }
+      ],
+      "startLine": 20,
+      "finishLine": 1230,
+      "scoreboards": []
+    },
+    {
+      "id": "snow",
+      "name": "설원과 오로라",
+      "sled": "snow",
+      "segments": []
+    },
+    {
+      "id": "desert",
+      "name": "사막과 노을",
+      "sled": "sand",
+      "segments": []
+    },
+    {
+      "id": "blossom",
+      "name": "벚꽃 마을",
+      "sled": "log",
+      "segments": []
+    },
+    {
+      "id": "savanna",
+      "name": "사바나 초원",
+      "sled": "sand",
+      "segments": []
+    },
+    {
+      "id": "swamp",
+      "name": "습지",
+      "sled": "water",
+      "segments": []
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "_note": "스탯 값(1~5)이 3일 때가 base다. 실제 값 = base + (스탯 - 3) x perStatPoint. 단위는 m, 초, m/s, m/s^2, rad/s.",
+  "base": {
+    "topSpeed": 26,
+    "accel": 10,
+    "brake": 16,
+    "drag": 0.0008,
+    "steerRate": 1.9,
+    "steerResponse": 10,
+    "highSpeedSteerLoss": 0.55,
+    "cornerSpeedRef": 26,
+    "grip": 7,
+    "redirect": 0.55,
+    "driftYaw": 1.35,
+    "driftSteerRange": 0.55,
+    "driftGripMul": 0.22,
+    "driftMinSpeed": 9,
+    "slopeGravity": 13,
+    "airGravity": 17,
+    "jumpVy": 5.2,
+    "airSteerMul": 0.35,
+    "landingLoss": 0.08,
+    "collisionLoss": 0.35,
+    "boostSlots": 2,
+    "boostDuration": 1.3,
+    "boostAccel": 16,
+    "boostTopSpeed": 8,
+    "driftCharge": 0.3,
+    "landingCharge": 0.25,
+    "landingMinAir": 0.8,
+    "miniTurbo": [
+      {
+        "time": 0.8,
+        "boost": 0.45,
+        "color": "#7fd3ff"
+      },
+      {
+        "time": 1.6,
+        "boost": 0.8,
+        "color": "#ffa94d"
+      },
+      {
+        "time": 2.6,
+        "boost": 1.2,
+        "color": "#c78bff"
+      }
+    ],
+    "sledRadius": 1.3
+  },
+  "perStatPoint": {
+    "speed": {
+      "topSpeed": 1.6
+    },
+    "accel": {
+      "accel": 1.8
+    },
+    "handling": {
+      "steerRate": 0.2,
+      "steerResponse": 1.5
+    },
+    "cornering": {
+      "redirect": 0.07,
+      "highSpeedSteerLoss": -0.1,
+      "driftYaw": 0.08
+    },
+    "stability": {
+      "grip": 0.8,
+      "collisionLoss": -0.05,
+      "landingLoss": -0.015
+    }
+  }
+}

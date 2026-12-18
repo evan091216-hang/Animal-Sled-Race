@@ -1,0 +1,19 @@
+{
+  "_note": "단계 7에서 채운다. 오리 중계진 2마리의 이름과 대사는 모두 오리지널로 만든다.",
+  "casters": [],
+  "cooldownSec": 4,
+  "events": {
+    "countdown": [],
+    "start": [],
+    "lead_change": [],
+    "close_race": [],
+    "jump": [],
+    "big_crash": [],
+    "boost": [],
+    "track_mod_created": [],
+    "weather_intro": [],
+    "fork_choice": [],
+    "finish": [],
+    "podium": []
+  }
+}

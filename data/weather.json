@@ -1,0 +1,137 @@
+{
+  "affinity": {
+    "goodNegativeMul": 0.5,
+    "badNegativeMul": 1.5,
+    "goodPositiveMul": 1.2
+  },
+  "weathers": [
+    {
+      "id": "clear",
+      "name": "맑음",
+      "effects": {},
+      "summary": "영향 없음"
+    },
+    {
+      "id": "fog",
+      "name": "안개",
+      "effects": {
+        "visibility": 0.35
+      },
+      "summary": "시야 저하"
+    },
+    {
+      "id": "rain",
+      "name": "비",
+      "effects": {
+        "gripMul": 0.75,
+        "frictionMul": 0.85,
+        "brakeMul": 0.7
+      },
+      "summary": "마찰 감소, 드리프트 커짐"
+    },
+    {
+      "id": "snow",
+      "name": "눈",
+      "effects": {
+        "accelMul": 1.1,
+        "steerMul": 0.85
+      },
+      "summary": "가속은 좋고 방향 전환 둔함"
+    },
+    {
+      "id": "aurora",
+      "name": "오로라",
+      "effects": {
+        "boostChargeMul": 1.25
+      },
+      "summary": "부스터 충전 증가"
+    },
+    {
+      "id": "sandstorm",
+      "name": "모래바람",
+      "effects": {
+        "crosswind": 3.0,
+        "visibility": 0.7
+      },
+      "summary": "옆바람, 시야 약간 저하"
+    },
+    {
+      "id": "petal_storm",
+      "name": "꽃잎 폭풍",
+      "effects": {
+        "visibility": 0.85
+      },
+      "summary": "시야 약간 가림"
+    },
+    {
+      "id": "sunset",
+      "name": "노을",
+      "effects": {
+        "glare": 0.2
+      },
+      "summary": "눈부심, 영향 작음"
+    },
+    {
+      "id": "firefly_night",
+      "name": "반딧불 밤",
+      "effects": {
+        "visibility": 0.55,
+        "pathLights": true
+      },
+      "summary": "어둡지만 길을 따라 빛"
+    },
+    {
+      "id": "rainbow",
+      "name": "무지개",
+      "effects": {
+        "boostChargeMul": 1.15
+      },
+      "summary": "부스터 충전 보너스"
+    }
+  ],
+  "courseProbabilities": {
+    "forest": {
+      "clear": 40,
+      "fog": 30,
+      "rain": 25,
+      "rainbow": 5
+    },
+    "snow": {
+      "clear": 20,
+      "fog": 10,
+      "snow": 50,
+      "aurora": 15,
+      "rainbow": 5
+    },
+    "desert": {
+      "clear": 50,
+      "fog": 5,
+      "rain": 3,
+      "sandstorm": 30,
+      "sunset": 12
+    },
+    "blossom": {
+      "clear": 45,
+      "fog": 10,
+      "rain": 25,
+      "petal_storm": 15,
+      "rainbow": 5
+    },
+    "savanna": {
+      "clear": 45,
+      "fog": 5,
+      "rain": 15,
+      "sandstorm": 20,
+      "sunset": 10,
+      "rainbow": 5
+    },
+    "swamp": {
+      "clear": 20,
+      "fog": 35,
+      "rain": 25,
+      "sunset": 5,
+      "firefly_night": 10,
+      "rainbow": 5
+    }
+  }
+}

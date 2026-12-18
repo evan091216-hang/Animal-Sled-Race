@@ -1,0 +1,250 @@
+{
+  "rules": {
+    "durationSec": [
+      8,
+      12
+    ],
+    "cooldownSec": [
+      25,
+      40
+    ],
+    "maxActiveOnCourse": 6,
+    "segmentLength": 30,
+    "appliesToAllSleds": true
+  },
+  "mods": [
+    {
+      "id": "M01",
+      "name": "램프",
+      "effect": "작은 점프대 생성",
+      "placement": "ahead",
+      "distance": 40,
+      "requires": null,
+      "durationSec": 10,
+      "cooldownSec": 32,
+      "params": {
+        "jumpVy": 7
+      }
+    },
+    {
+      "id": "M02",
+      "name": "대형 점프대",
+      "effect": "큰 점프대 생성, 먼 거리 점프",
+      "placement": "ahead",
+      "distance": 60,
+      "requires": null,
+      "durationSec": 10,
+      "cooldownSec": 32,
+      "params": {
+        "jumpVy": 12
+      }
+    },
+    {
+      "id": "M03",
+      "name": "얼음길",
+      "effect": "마찰 감소, 직선 최고 속도 증가",
+      "placement": "ahead",
+      "distance": 30,
+      "requires": null,
+      "durationSec": 10,
+      "cooldownSec": 32,
+      "params": {
+        "frictionMul": 0.5,
+        "gripMul": 0.6,
+        "topSpeedMul": 1.08
+      }
+    },
+    {
+      "id": "M04",
+      "name": "눈길 다지기",
+      "effect": "마찰 증가, 안정성 증가",
+      "placement": "self",
+      "distance": 0,
+      "requires": null,
+      "durationSec": 10,
+      "cooldownSec": 32,
+      "params": {
+        "gripMul": 1.5
+      }
+    },
+    {
+      "id": "M05",
+      "name": "부스터 패드",
+      "effect": "지나가면 순간 가속",
+      "placement": "ahead",
+      "distance": 35,
+      "requires": null,
+      "durationSec": 10,
+      "cooldownSec": 32,
+      "params": {
+        "impulse": 8
+      }
+    },
+    {
+      "id": "M06",
+      "name": "진흙 웅덩이",
+      "effect": "지나가면 감속",
+      "placement": "behind",
+      "distance": 30,
+      "requires": null,
+      "durationSec": 10,
+      "cooldownSec": 32,
+      "params": {
+        "topSpeedMul": 0.75
+      }
+    },
+    {
+      "id": "M07",
+      "name": "다리",
+      "effect": "틈과 웅덩이 위에 임시 다리",
+      "placement": "ahead",
+      "distance": 40,
+      "requires": "gap_or_water",
+      "durationSec": 10,
+      "cooldownSec": 32,
+      "params": {
+        "surface": "wood"
+      }
+    },
+    {
+      "id": "M08",
+      "name": "장애물 정리",
+      "effect": "나무와 바위 등을 치워 길 확보",
+      "placement": "ahead",
+      "distance": 50,
+      "requires": "obstacles",
+      "durationSec": 10,
+      "cooldownSec": 32,
+      "params": {}
+    },
+    {
+      "id": "M09",
+      "name": "바람막이 벽",
+      "effect": "옆바람 차단",
+      "placement": "self",
+      "distance": 0,
+      "requires": null,
+      "durationSec": 10,
+      "cooldownSec": 32,
+      "params": {
+        "crosswindMul": 0
+      }
+    },
+    {
+      "id": "M10",
+      "name": "가드레일",
+      "effect": "코스 이탈 방지, 충돌 시 손실 감소",
+      "placement": "ahead",
+      "distance": 40,
+      "requires": "curve",
+      "durationSec": 10,
+      "cooldownSec": 32,
+      "params": {
+        "collisionLossMul": 0.4
+      }
+    },
+    {
+      "id": "M11",
+      "name": "물길",
+      "effect": "물 위 쾌속 구간 생성",
+      "placement": "ahead",
+      "distance": 40,
+      "requires": "water",
+      "durationSec": 10,
+      "cooldownSec": 32,
+      "params": {
+        "topSpeedMul": 1.12
+      }
+    },
+    {
+      "id": "M12",
+      "name": "불빛 길",
+      "effect": "시야 확보, 어둠과 안개 속 길 표시",
+      "placement": "ahead",
+      "distance": 20,
+      "requires": null,
+      "durationSec": 10,
+      "cooldownSec": 32,
+      "params": {
+        "visibility": 1
+      }
+    },
+    {
+      "id": "M13",
+      "name": "내리막 깎기",
+      "effect": "경사를 늘려 가속 구간 생성",
+      "placement": "ahead",
+      "distance": 40,
+      "requires": "flat",
+      "durationSec": 10,
+      "cooldownSec": 32,
+      "params": {
+        "extraGrade": -0.08
+      }
+    },
+    {
+      "id": "M14",
+      "name": "평탄화",
+      "effect": "울퉁불퉁한 지면을 매끄럽게",
+      "placement": "self",
+      "distance": 0,
+      "requires": null,
+      "durationSec": 10,
+      "cooldownSec": 32,
+      "params": {
+        "bumpMul": 0,
+        "frictionMul": 0.85
+      }
+    },
+    {
+      "id": "M15",
+      "name": "길 넓히기",
+      "effect": "좁은 길 폭 확장",
+      "placement": "ahead",
+      "distance": 30,
+      "requires": "narrow",
+      "durationSec": 10,
+      "cooldownSec": 32,
+      "params": {
+        "widthAdd": 10
+      }
+    },
+    {
+      "id": "M16",
+      "name": "숨은 길 열기",
+      "effect": "숨은 길 입구 개방과 표시",
+      "placement": "ahead",
+      "distance": 80,
+      "requires": "hidden_path",
+      "durationSec": 10,
+      "cooldownSec": 32,
+      "params": {}
+    },
+    {
+      "id": "M17",
+      "name": "모래 다지기",
+      "effect": "모래 구간 마찰 감소, 쾌속",
+      "placement": "self",
+      "distance": 0,
+      "requires": "sand",
+      "durationSec": 10,
+      "cooldownSec": 32,
+      "params": {
+        "frictionMul": 0.5
+      }
+    },
+    {
+      "id": "M18",
+      "name": "푹신 착지 매트",
+      "effect": "착지 시 속도 손실 제거",
+      "placement": "ahead",
+      "distance": 50,
+      "requires": "jump",
+      "durationSec": 10,
+      "cooldownSec": 32,
+      "params": {
+        "landingLossMul": 0
+      }
+    }
+  ]
+}

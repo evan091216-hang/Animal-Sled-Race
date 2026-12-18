@@ -1,0 +1,1081 @@
+{
+  "statRange": [
+    1,
+    5
+  ],
+  "statTotal": 15,
+  "driverBonusAmount": 1,
+  "animals": [
+    {
+      "id": "rabbit",
+      "name": "토끼",
+      "color": "#f4efe9",
+      "stats": {
+        "speed": 2,
+        "accel": 4,
+        "handling": 4,
+        "cornering": 2,
+        "stability": 3
+      },
+      "passive": {
+        "id": "hop",
+        "name": "깡충 도약",
+        "description": "점프 높이 +25%",
+        "effect": {
+          "jumpHeightMul": 1.25
+        }
+      },
+      "weather": {
+        "good": [
+          "petal_storm",
+          "clear"
+        ],
+        "bad": [
+          "rain"
+        ]
+      },
+      "courseBonus": [],
+      "variants": [
+        {
+          "id": "rabbit_1",
+          "accessory": "당근 배낭",
+          "driverBonus": "accel",
+          "ability": "M01",
+          "abilityName": "램프"
+        },
+        {
+          "id": "rabbit_2",
+          "accessory": "큰 귀 헤드폰",
+          "driverBonus": "handling",
+          "ability": "M18",
+          "abilityName": "푹신 착지 매트"
+        },
+        {
+          "id": "rabbit_3",
+          "accessory": "용수철 부츠",
+          "driverBonus": "stability",
+          "ability": "M02",
+          "abilityName": "대형 점프대"
+        }
+      ]
+    },
+    {
+      "id": "fox",
+      "name": "여우",
+      "color": "#e8823a",
+      "stats": {
+        "speed": 4,
+        "accel": 3,
+        "handling": 2,
+        "cornering": 4,
+        "stability": 2
+      },
+      "passive": {
+        "id": "shortcut_sense",
+        "name": "지름길 감각",
+        "description": "지름길·숨은 길에서 최고 속도 +6%",
+        "effect": {
+          "shortcutTopSpeedMul": 1.06
+        }
+      },
+      "weather": {
+        "good": [
+          "sunset",
+          "firefly_night"
+        ],
+        "bad": [
+          "snow"
+        ]
+      },
+      "courseBonus": [],
+      "variants": [
+        {
+          "id": "fox_1",
+          "accessory": "불꽃 목도리",
+          "driverBonus": "speed",
+          "ability": "M05",
+          "abilityName": "부스터 패드"
+        },
+        {
+          "id": "fox_2",
+          "accessory": "탐정 모자",
+          "driverBonus": "handling",
+          "ability": "M16",
+          "abilityName": "숨은 길 열기"
+        },
+        {
+          "id": "fox_3",
+          "accessory": "꼬리 방풍 커버",
+          "driverBonus": "stability",
+          "ability": "M13",
+          "abilityName": "내리막 깎기"
+        }
+      ]
+    },
+    {
+      "id": "penguin",
+      "name": "펭귄",
+      "color": "#2d3440",
+      "stats": {
+        "speed": 2,
+        "accel": 3,
+        "handling": 2,
+        "cornering": 3,
+        "stability": 5
+      },
+      "passive": {
+        "id": "belly_slide",
+        "name": "배 미끄럼",
+        "description": "눈·얼음 위 마찰 감속 −30%",
+        "effect": {
+          "snowIceFrictionMul": 0.7
+        }
+      },
+      "weather": {
+        "good": [
+          "snow",
+          "aurora"
+        ],
+        "bad": [
+          "sandstorm"
+        ]
+      },
+      "courseBonus": [],
+      "variants": [
+        {
+          "id": "penguin_1",
+          "accessory": "스키 고글",
+          "driverBonus": "handling",
+          "ability": "M04",
+          "abilityName": "눈길 다지기"
+        },
+        {
+          "id": "penguin_2",
+          "accessory": "털 목도리",
+          "driverBonus": "accel",
+          "ability": "M03",
+          "abilityName": "얼음길"
+        },
+        {
+          "id": "penguin_3",
+          "accessory": "얼음 왕관",
+          "driverBonus": "speed",
+          "ability": "M11",
+          "abilityName": "물길"
+        }
+      ]
+    },
+    {
+      "id": "bear",
+      "name": "곰",
+      "color": "#8a5a3b",
+      "stats": {
+        "speed": 4,
+        "accel": 2,
+        "handling": 2,
+        "cornering": 2,
+        "stability": 5
+      },
+      "passive": {
+        "id": "sturdy",
+        "name": "든든한 덩치",
+        "description": "충돌 시 속도 손실 −50%",
+        "effect": {
+          "collisionLossMul": 0.5
+        }
+      },
+      "weather": {
+        "good": [
+          "rain",
+          "fog"
+        ],
+        "bad": [
+          "petal_storm"
+        ]
+      },
+      "courseBonus": [],
+      "variants": [
+        {
+          "id": "bear_1",
+          "accessory": "꿀단지 배낭",
+          "driverBonus": "accel",
+          "ability": "M08",
+          "abilityName": "장애물 정리"
+        },
+        {
+          "id": "bear_2",
+          "accessory": "안전모",
+          "driverBonus": "speed",
+          "ability": "M10",
+          "abilityName": "가드레일"
+        },
+        {
+          "id": "bear_3",
+          "accessory": "나뭇잎 망토",
+          "driverBonus": "handling",
+          "ability": "M16",
+          "abilityName": "숨은 길 열기"
+        }
+      ]
+    },
+    {
+      "id": "wolf",
+      "name": "늑대",
+      "color": "#9aa3ad",
+      "stats": {
+        "speed": 5,
+        "accel": 3,
+        "handling": 2,
+        "cornering": 3,
+        "stability": 2
+      },
+      "passive": {
+        "id": "endurance",
+        "name": "지구력",
+        "description": "최고 속도 근처를 3초 유지하면 최고 속도 +5%",
+        "effect": {
+          "cruiseTopSpeedMul": 1.05,
+          "holdSeconds": 3
+        }
+      },
+      "weather": {
+        "good": [
+          "snow",
+          "fog"
+        ],
+        "bad": [
+          "clear"
+        ]
+      },
+      "courseBonus": [],
+      "variants": [
+        {
+          "id": "wolf_1",
+          "accessory": "은빛 스카프",
+          "driverBonus": "accel",
+          "ability": "M14",
+          "abilityName": "평탄화"
+        },
+        {
+          "id": "wolf_2",
+          "accessory": "달 목걸이",
+          "driverBonus": "handling",
+          "ability": "M12",
+          "abilityName": "불빛 길"
+        },
+        {
+          "id": "wolf_3",
+          "accessory": "발톱 보호대",
+          "driverBonus": "stability",
+          "ability": "M16",
+          "abilityName": "숨은 길 열기"
+        }
+      ]
+    },
+    {
+      "id": "deer",
+      "name": "사슴",
+      "color": "#c08a55",
+      "stats": {
+        "speed": 3,
+        "accel": 2,
+        "handling": 4,
+        "cornering": 4,
+        "stability": 2
+      },
+      "passive": {
+        "id": "light_curve",
+        "name": "사뿐한 커브",
+        "description": "드리프트 중 속도 손실 −30%",
+        "effect": {
+          "driftLossMul": 0.7
+        }
+      },
+      "weather": {
+        "good": [
+          "fog",
+          "rainbow"
+        ],
+        "bad": [
+          "rain"
+        ]
+      },
+      "courseBonus": [],
+      "variants": [
+        {
+          "id": "deer_1",
+          "accessory": "꽃 뿔 장식",
+          "driverBonus": "stability",
+          "ability": "M15",
+          "abilityName": "길 넓히기"
+        },
+        {
+          "id": "deer_2",
+          "accessory": "뿔 등불",
+          "driverBonus": "speed",
+          "ability": "M12",
+          "abilityName": "불빛 길"
+        },
+        {
+          "id": "deer_3",
+          "accessory": "이끼 망토",
+          "driverBonus": "accel",
+          "ability": "M07",
+          "abilityName": "다리"
+        }
+      ]
+    },
+    {
+      "id": "otter",
+      "name": "수달",
+      "color": "#7a5640",
+      "stats": {
+        "speed": 3,
+        "accel": 4,
+        "handling": 3,
+        "cornering": 3,
+        "stability": 2
+      },
+      "passive": {
+        "id": "water_master",
+        "name": "물놀이 달인",
+        "description": "얕은 물·물길에서 감속 없음, 속도 +8%",
+        "effect": {
+          "waterTopSpeedMul": 1.08,
+          "waterFrictionMul": 0
+        }
+      },
+      "weather": {
+        "good": [
+          "rain"
+        ],
+        "bad": [
+          "sandstorm"
+        ]
+      },
+      "courseBonus": [
+        "swamp"
+      ],
+      "variants": [
+        {
+          "id": "otter_1",
+          "accessory": "물안경",
+          "driverBonus": "handling",
+          "ability": "M11",
+          "abilityName": "물길"
+        },
+        {
+          "id": "otter_2",
+          "accessory": "조개 목걸이",
+          "driverBonus": "stability",
+          "ability": "M07",
+          "abilityName": "다리"
+        },
+        {
+          "id": "otter_3",
+          "accessory": "돌멩이 주머니",
+          "driverBonus": "speed",
+          "ability": "M06",
+          "abilityName": "진흙 웅덩이"
+        }
+      ]
+    },
+    {
+      "id": "camel",
+      "name": "낙타",
+      "color": "#d9b47a",
+      "stats": {
+        "speed": 3,
+        "accel": 2,
+        "handling": 3,
+        "cornering": 2,
+        "stability": 5
+      },
+      "passive": {
+        "id": "desert_grit",
+        "name": "사막의 끈기",
+        "description": "모래 감속 −40%, 옆바람 영향 −50%",
+        "effect": {
+          "sandFrictionMul": 0.6,
+          "crosswindMul": 0.5
+        }
+      },
+      "weather": {
+        "good": [
+          "sandstorm",
+          "clear"
+        ],
+        "bad": [
+          "snow"
+        ]
+      },
+      "courseBonus": [],
+      "variants": [
+        {
+          "id": "camel_1",
+          "accessory": "쌍봉 안장",
+          "driverBonus": "speed",
+          "ability": "M09",
+          "abilityName": "바람막이 벽"
+        },
+        {
+          "id": "camel_2",
+          "accessory": "터번",
+          "driverBonus": "handling",
+          "ability": "M17",
+          "abilityName": "모래 다지기"
+        },
+        {
+          "id": "camel_3",
+          "accessory": "물주머니",
+          "driverBonus": "accel",
+          "ability": "M18",
+          "abilityName": "푹신 착지 매트"
+        }
+      ]
+    },
+    {
+      "id": "lion",
+      "name": "사자",
+      "color": "#e3a940",
+      "stats": {
+        "speed": 4,
+        "accel": 4,
+        "handling": 2,
+        "cornering": 2,
+        "stability": 3
+      },
+      "passive": {
+        "id": "royal_start",
+        "name": "왕의 출발",
+        "description": "출발 후 5초간 가속 +30%",
+        "effect": {
+          "startAccelMul": 1.3,
+          "durationSeconds": 5
+        }
+      },
+      "weather": {
+        "good": [
+          "sunset",
+          "clear"
+        ],
+        "bad": [
+          "rain"
+        ]
+      },
+      "courseBonus": [],
+      "variants": [
+        {
+          "id": "lion_1",
+          "accessory": "불꽃 갈기 리본",
+          "driverBonus": "accel",
+          "ability": "M05",
+          "abilityName": "부스터 패드"
+        },
+        {
+          "id": "lion_2",
+          "accessory": "왕관",
+          "driverBonus": "handling",
+          "ability": "M02",
+          "abilityName": "대형 점프대"
+        },
+        {
+          "id": "lion_3",
+          "accessory": "황금 방울",
+          "driverBonus": "stability",
+          "ability": "M15",
+          "abilityName": "길 넓히기"
+        }
+      ]
+    },
+    {
+      "id": "panda",
+      "name": "판다",
+      "color": "#f5f5f2",
+      "stats": {
+        "speed": 2,
+        "accel": 2,
+        "handling": 3,
+        "cornering": 3,
+        "stability": 5
+      },
+      "passive": {
+        "id": "easy_recover",
+        "name": "느긋한 회복",
+        "description": "충돌·이탈 후 속도 회복 2배",
+        "effect": {
+          "recoverRateMul": 2.0
+        }
+      },
+      "weather": {
+        "good": [
+          "fog",
+          "petal_storm"
+        ],
+        "bad": [
+          "sandstorm"
+        ]
+      },
+      "courseBonus": [],
+      "variants": [
+        {
+          "id": "panda_1",
+          "accessory": "대나무 배낭",
+          "driverBonus": "speed",
+          "ability": "M18",
+          "abilityName": "푹신 착지 매트"
+        },
+        {
+          "id": "panda_2",
+          "accessory": "대나무 잎 모자",
+          "driverBonus": "handling",
+          "ability": "M15",
+          "abilityName": "길 넓히기"
+        },
+        {
+          "id": "panda_3",
+          "accessory": "두건",
+          "driverBonus": "accel",
+          "ability": "M08",
+          "abilityName": "장애물 정리"
+        }
+      ]
+    },
+    {
+      "id": "cat",
+      "name": "고양이",
+      "color": "#f2b66d",
+      "stats": {
+        "speed": 2,
+        "accel": 4,
+        "handling": 5,
+        "cornering": 3,
+        "stability": 1
+      },
+      "passive": {
+        "id": "soft_landing",
+        "name": "사뿐 착지",
+        "description": "착지 속도 손실 −70%",
+        "effect": {
+          "landingLossMul": 0.3
+        }
+      },
+      "weather": {
+        "good": [
+          "firefly_night",
+          "fog"
+        ],
+        "bad": [
+          "rain"
+        ]
+      },
+      "courseBonus": [],
+      "variants": [
+        {
+          "id": "cat_1",
+          "accessory": "방울 목걸이",
+          "driverBonus": "stability",
+          "ability": "M12",
+          "abilityName": "불빛 길"
+        },
+        {
+          "id": "cat_2",
+          "accessory": "마법사 모자",
+          "driverBonus": "speed",
+          "ability": "M01",
+          "abilityName": "램프"
+        },
+        {
+          "id": "cat_3",
+          "accessory": "야간 안경",
+          "driverBonus": "accel",
+          "ability": "M16",
+          "abilityName": "숨은 길 열기"
+        }
+      ]
+    },
+    {
+      "id": "frog",
+      "name": "개구리",
+      "color": "#7cc35a",
+      "stats": {
+        "speed": 2,
+        "accel": 5,
+        "handling": 3,
+        "cornering": 3,
+        "stability": 2
+      },
+      "passive": {
+        "id": "power_jump",
+        "name": "힘껏 점프",
+        "description": "점프 버튼을 누르고 있으면 최대 1.6배 높이",
+        "effect": {
+          "chargeJumpMaxMul": 1.6
+        }
+      },
+      "weather": {
+        "good": [
+          "rain"
+        ],
+        "bad": [
+          "snow"
+        ]
+      },
+      "courseBonus": [
+        "swamp"
+      ],
+      "variants": [
+        {
+          "id": "frog_1",
+          "accessory": "연잎 모자",
+          "driverBonus": "handling",
+          "ability": "M07",
+          "abilityName": "다리"
+        },
+        {
+          "id": "frog_2",
+          "accessory": "우비",
+          "driverBonus": "stability",
+          "ability": "M06",
+          "abilityName": "진흙 웅덩이"
+        },
+        {
+          "id": "frog_3",
+          "accessory": "물방울 스카프",
+          "driverBonus": "speed",
+          "ability": "M11",
+          "abilityName": "물길"
+        }
+      ]
+    },
+    {
+      "id": "zebra",
+      "name": "얼룩말",
+      "color": "#f4f4f4",
+      "stats": {
+        "speed": 4,
+        "accel": 2,
+        "handling": 3,
+        "cornering": 3,
+        "stability": 3
+      },
+      "passive": {
+        "id": "herd_run",
+        "name": "무리 질주",
+        "description": "20m 안에 다른 썰매 2대 이상이면 최고 속도 +5%",
+        "effect": {
+          "packTopSpeedMul": 1.05,
+          "radius": 20,
+          "minSleds": 2
+        }
+      },
+      "weather": {
+        "good": [
+          "clear",
+          "rainbow"
+        ],
+        "bad": [
+          "fog"
+        ]
+      },
+      "courseBonus": [],
+      "variants": [
+        {
+          "id": "zebra_1",
+          "accessory": "줄무늬 헬멧",
+          "driverBonus": "stability",
+          "ability": "M14",
+          "abilityName": "평탄화"
+        },
+        {
+          "id": "zebra_2",
+          "accessory": "번개 머리띠",
+          "driverBonus": "accel",
+          "ability": "M13",
+          "abilityName": "내리막 깎기"
+        },
+        {
+          "id": "zebra_3",
+          "accessory": "별 스카프",
+          "driverBonus": "handling",
+          "ability": "M05",
+          "abilityName": "부스터 패드"
+        }
+      ]
+    },
+    {
+      "id": "polar_bear",
+      "name": "북극곰",
+      "color": "#f3f1ea",
+      "stats": {
+        "speed": 4,
+        "accel": 1,
+        "handling": 3,
+        "cornering": 2,
+        "stability": 5
+      },
+      "passive": {
+        "id": "thick_fur",
+        "name": "두꺼운 털",
+        "description": "모든 날씨의 부정 효과 −25%",
+        "effect": {
+          "weatherPenaltyMul": 0.75
+        }
+      },
+      "weather": {
+        "good": [
+          "snow",
+          "aurora"
+        ],
+        "bad": [
+          "sandstorm"
+        ]
+      },
+      "courseBonus": [],
+      "variants": [
+        {
+          "id": "polar_bear_1",
+          "accessory": "털모자",
+          "driverBonus": "accel",
+          "ability": "M04",
+          "abilityName": "눈길 다지기"
+        },
+        {
+          "id": "polar_bear_2",
+          "accessory": "얼음 목걸이",
+          "driverBonus": "speed",
+          "ability": "M03",
+          "abilityName": "얼음길"
+        },
+        {
+          "id": "polar_bear_3",
+          "accessory": "스노 고글",
+          "driverBonus": "handling",
+          "ability": "M10",
+          "abilityName": "가드레일"
+        }
+      ]
+    },
+    {
+      "id": "pig",
+      "name": "돼지",
+      "color": "#f5b1b8",
+      "stats": {
+        "speed": 3,
+        "accel": 3,
+        "handling": 2,
+        "cornering": 3,
+        "stability": 4
+      },
+      "passive": {
+        "id": "mud_bath",
+        "name": "진흙 목욕",
+        "description": "진흙에서 감속 대신 속도 +5%",
+        "effect": {
+          "mudTopSpeedMul": 1.05
+        }
+      },
+      "weather": {
+        "good": [
+          "rain"
+        ],
+        "bad": [
+          "snow"
+        ]
+      },
+      "courseBonus": [
+        "swamp"
+      ],
+      "variants": [
+        {
+          "id": "pig_1",
+          "accessory": "진흙 장화",
+          "driverBonus": "stability",
+          "ability": "M06",
+          "abilityName": "진흙 웅덩이"
+        },
+        {
+          "id": "pig_2",
+          "accessory": "요리사 모자",
+          "driverBonus": "accel",
+          "ability": "M08",
+          "abilityName": "장애물 정리"
+        },
+        {
+          "id": "pig_3",
+          "accessory": "방울 리본",
+          "driverBonus": "handling",
+          "ability": "M01",
+          "abilityName": "램프"
+        }
+      ]
+    },
+    {
+      "id": "puppy",
+      "name": "강아지",
+      "color": "#e6c48f",
+      "stats": {
+        "speed": 3,
+        "accel": 3,
+        "handling": 3,
+        "cornering": 3,
+        "stability": 3
+      },
+      "passive": {
+        "id": "happy_tail",
+        "name": "신나는 꼬리",
+        "description": "드리프트 부스터 충전 +30% (만능형)",
+        "effect": {
+          "driftChargeMul": 1.3
+        }
+      },
+      "weather": {
+        "good": [
+          "clear",
+          "snow"
+        ],
+        "bad": [
+          "fog"
+        ]
+      },
+      "courseBonus": [],
+      "variants": [
+        {
+          "id": "puppy_1",
+          "accessory": "뼈다귀 목걸이",
+          "driverBonus": "speed",
+          "ability": "M01",
+          "abilityName": "램프"
+        },
+        {
+          "id": "puppy_2",
+          "accessory": "구조대 조끼",
+          "driverBonus": "stability",
+          "ability": "M10",
+          "abilityName": "가드레일"
+        },
+        {
+          "id": "puppy_3",
+          "accessory": "보안경",
+          "driverBonus": "handling",
+          "ability": "M16",
+          "abilityName": "숨은 길 열기"
+        }
+      ]
+    },
+    {
+      "id": "duck",
+      "name": "오리",
+      "color": "#ffd84a",
+      "stats": {
+        "speed": 2,
+        "accel": 3,
+        "handling": 3,
+        "cornering": 3,
+        "stability": 4
+      },
+      "passive": {
+        "id": "wind_ride",
+        "name": "바람 타기",
+        "description": "점프 체공 시간 +30% (활공)",
+        "effect": {
+          "airTimeMul": 1.3
+        }
+      },
+      "weather": {
+        "good": [
+          "rain",
+          "fog"
+        ],
+        "bad": [
+          "sandstorm"
+        ]
+      },
+      "courseBonus": [],
+      "variants": [
+        {
+          "id": "duck_1",
+          "accessory": "노란 튜브",
+          "driverBonus": "stability",
+          "ability": "M11",
+          "abilityName": "물길"
+        },
+        {
+          "id": "duck_2",
+          "accessory": "나비넥타이",
+          "driverBonus": "speed",
+          "ability": "M09",
+          "abilityName": "바람막이 벽"
+        },
+        {
+          "id": "duck_3",
+          "accessory": "우산 모자",
+          "driverBonus": "handling",
+          "ability": "M07",
+          "abilityName": "다리"
+        }
+      ]
+    },
+    {
+      "id": "raccoon",
+      "name": "너구리",
+      "color": "#8d8a86",
+      "stats": {
+        "speed": 3,
+        "accel": 3,
+        "handling": 3,
+        "cornering": 4,
+        "stability": 2
+      },
+      "passive": {
+        "id": "collector",
+        "name": "알뜰 수집",
+        "description": "수집품 획득 반경 2배, 수집품 부스터 충전 +50%",
+        "effect": {
+          "pickupRadiusMul": 2.0,
+          "pickupChargeMul": 1.5
+        }
+      },
+      "weather": {
+        "good": [
+          "firefly_night",
+          "fog"
+        ],
+        "bad": [
+          "clear"
+        ]
+      },
+      "courseBonus": [],
+      "variants": [
+        {
+          "id": "raccoon_1",
+          "accessory": "도토리 배낭",
+          "driverBonus": "accel",
+          "ability": "M08",
+          "abilityName": "장애물 정리"
+        },
+        {
+          "id": "raccoon_2",
+          "accessory": "야간 두건",
+          "driverBonus": "handling",
+          "ability": "M12",
+          "abilityName": "불빛 길"
+        },
+        {
+          "id": "raccoon_3",
+          "accessory": "잎사귀 우산",
+          "driverBonus": "stability",
+          "ability": "M06",
+          "abilityName": "진흙 웅덩이"
+        }
+      ]
+    },
+    {
+      "id": "squirrel",
+      "name": "다람쥐",
+      "color": "#c46e34",
+      "stats": {
+        "speed": 1,
+        "accel": 5,
+        "handling": 4,
+        "cornering": 3,
+        "stability": 2
+      },
+      "passive": {
+        "id": "acorn_stash",
+        "name": "도토리 저장",
+        "description": "부스터 게이지 저장 칸 +1",
+        "effect": {
+          "boostSlotsBonus": 1
+        }
+      },
+      "weather": {
+        "good": [
+          "petal_storm",
+          "clear"
+        ],
+        "bad": [
+          "rain"
+        ]
+      },
+      "courseBonus": [],
+      "variants": [
+        {
+          "id": "squirrel_1",
+          "accessory": "솔방울 헬멧",
+          "driverBonus": "stability",
+          "ability": "M01",
+          "abilityName": "램프"
+        },
+        {
+          "id": "squirrel_2",
+          "accessory": "도토리 벨트",
+          "driverBonus": "speed",
+          "ability": "M13",
+          "abilityName": "내리막 깎기"
+        },
+        {
+          "id": "squirrel_3",
+          "accessory": "꼬리 리본",
+          "driverBonus": "handling",
+          "ability": "M18",
+          "abilityName": "푹신 착지 매트"
+        }
+      ]
+    },
+    {
+      "id": "tiger",
+      "name": "호랑이",
+      "color": "#f08a2a",
+      "stats": {
+        "speed": 5,
+        "accel": 3,
+        "handling": 2,
+        "cornering": 4,
+        "stability": 1
+      },
+      "passive": {
+        "id": "chase_instinct",
+        "name": "추격 본능",
+        "description": "앞 썰매가 15m 안에 있으면 가속 +20%",
+        "effect": {
+          "chaseAccelMul": 1.2,
+          "range": 15
+        }
+      },
+      "weather": {
+        "good": [
+          "sunset",
+          "firefly_night"
+        ],
+        "bad": [
+          "snow"
+        ]
+      },
+      "courseBonus": [],
+      "variants": [
+        {
+          "id": "tiger_1",
+          "accessory": "번개 무늬 두건",
+          "driverBonus": "accel",
+          "ability": "M02",
+          "abilityName": "대형 점프대"
+        },
+        {
+          "id": "tiger_2",
+          "accessory": "금빛 방울",
+          "driverBonus": "handling",
+          "ability": "M08",
+          "abilityName": "장애물 정리"
+        },
+        {
+          "id": "tiger_3",
+          "accessory": "불꽃 어깨 보호대",
+          "driverBonus": "stability",
+          "ability": "M05",
+          "abilityName": "부스터 패드"
+        }
+      ]
+    }
+  ]
+}
