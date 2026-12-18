@@ -23,8 +23,8 @@ export class CameraRig {
     this.dir += angleDiff(target, this.dir) * (1 - Math.exp(-5 * dt));
 
     const fx = Math.sin(this.dir), fz = Math.cos(this.dir);
-    const dist = 7.6 + Math.min(sp, 40) * 0.035;
-    const height = 3.1 + Math.min(sp, 40) * 0.012;
+    const dist = 5.6 + Math.min(sp, 40) * 0.03; // 썰매에 바짝 붙은 시점
+    const height = 2.3 + Math.min(sp, 40) * 0.01;
     const want = new THREE.Vector3(ph.x - fx * dist, ph.y + height, ph.z - fz * dist);
     // 카메라가 언덕에 파묻히지 않게
     const gy = groundAt(want.x, want.z) + 1.4;
@@ -34,7 +34,7 @@ export class CameraRig {
     this.pos.x += (want.x - this.pos.x) * k;
     this.pos.z += (want.z - this.pos.z) * k;
     this.pos.y += (want.y - this.pos.y) * (1 - Math.exp(-5 * dt));
-    this.look.set(ph.x + fx * 5, ph.y + 1.3, ph.z + fz * 5);
+    this.look.set(ph.x + fx * 6, ph.y + 1.0, ph.z + fz * 6);
 
     this.camera.position.copy(this.pos);
     if (this.shake > 0) {
@@ -43,8 +43,15 @@ export class CameraRig {
       this.camera.position.y += (Math.random() - 0.5) * s;
       this.shake = Math.max(0, this.shake - dt * 2.5);
     }
+    // 속도가 높을수록 미세한 떨림, 코너에서는 안쪽으로 기울어진다
+    if (sp > 12) { const j = Math.min(1, (sp - 12) / 30) * 0.035; this.camera.position.y += (Math.random() - 0.5) * j; this.camera.position.x += (Math.random() - 0.5) * j; }
+    this.camera.up.set(0, 1, 0);
     this.camera.lookAt(this.look);
-    const fov = this.baseFov + Math.min(1, sp / 38) * 16 + (ph.boostTime > 0 ? 6 : 0);
+    const roll = THREE.MathUtils.clamp(angleDiff(this.dir, ph.yaw) * -0.5 - (ph.steer || 0) * 0.04, -0.12, 0.12) * Math.min(1, sp / 25);
+    this.rollS = (this.rollS || 0) + (roll - (this.rollS || 0)) * (1 - Math.exp(-5 * dt));
+    this.camera.rotateZ(this.rollS);
+    const fov = this.baseFov + Math.min(1, sp / 38) * 18 + (ph.boostTime > 0 ? 9 : 0);
+    this.speedK = Math.min(1, Math.max(0, (sp - 14) / 26)) * 0.7 + (ph.boostTime > 0 ? 0.4 : 0);
     this.camera.fov += (fov - this.camera.fov) * (1 - Math.exp(-4 * dt));
     this.camera.updateProjectionMatrix();
   }

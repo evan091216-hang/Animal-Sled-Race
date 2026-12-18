@@ -177,6 +177,7 @@ export class Game {
       boosting: ph.boostTime > 0, progress,
     });
     this.renderer.info.reset();
+    this.post.setSpeed(this.rig.speedK || 0);
     this.post.render(this.scene, this.camera, dt);
     if (this.debugTick) this.debugTick(dt);
   }

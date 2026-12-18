@@ -41,12 +41,20 @@ export function buildEnvironment(renderer, palette) {
 
 // 색 보정: 채도·대비를 살짝 올리고, 그림자는 차갑게 밝은 곳은 따뜻하게, 가장자리는 어둡게(비네트)
 const GradeShader = {
-  uniforms: { tDiffuse: { value: null }, saturation: { value: 1.18 }, contrast: { value: 1.1 }, vignette: { value: 0.32 }, warm: { value: 0.035 } },
+  uniforms: { tDiffuse: { value: null }, saturation: { value: 1.18 }, contrast: { value: 1.1 }, vignette: { value: 0.32 }, warm: { value: 0.035 }, speedBlur: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float saturation; uniform float contrast; uniform float vignette; uniform float warm; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float saturation; uniform float contrast; uniform float vignette; uniform float warm; uniform float speedBlur; varying vec2 vUv;
     void main(){
       vec4 t = texture2D(tDiffuse, vUv);
       vec3 c = t.rgb;
+      // 속도감: 화면 가장자리로 갈수록 중심에서 퍼지는 방향으로 번진다 (중앙 썰매는 또렷)
+      if (speedBlur > 0.001) {
+        vec2 dv = vUv - vec2(0.5, 0.42);
+        float w = smoothstep(0.12, 0.7, length(dv)) * speedBlur;
+        vec3 acc = c;
+        for (int i = 1; i <= 6; i++) acc += texture2D(tDiffuse, vUv - dv * w * 0.04 * float(i)).rgb;
+        c = acc / 7.0;
+      }
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
       c = mix(vec3(l), c, saturation);
       c = (c - 0.18) * contrast + 0.18;
@@ -77,10 +85,12 @@ export class PostFx {
     }
     this.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.22, 0.4, 3.2);
     c.addPass(this.bloom);
-    c.addPass(new ShaderPass(GradeShader));
+    this.grade = new ShaderPass(GradeShader);
+    c.addPass(this.grade);
     c.addPass(new OutputPass());
     this.composer = c;
   }
+  setSpeed(v) { if (this.grade) this.grade.uniforms.speedBlur.value = v; }
   get enabled() { return this.mode !== 'none'; }
   setSize(w, h) {
     if (!this.composer) return;
