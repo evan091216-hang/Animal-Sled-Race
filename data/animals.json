@@ -61,7 +61,8 @@
       "team": {
         "color": "#ff7a59",
         "number": 1
-      }
+      },
+      "model": "models/animals/rabbit.glb"
     },
     {
       "id": "fox",
@@ -118,7 +119,8 @@
       "team": {
         "color": "#ff9f1c",
         "number": 2
-      }
+      },
+      "model": "models/animals/fox.glb"
     },
     {
       "id": "penguin",
@@ -233,7 +235,8 @@
       "team": {
         "color": "#8d6e63",
         "number": 4
-      }
+      },
+      "model": "models/animals/bear.glb"
     },
     {
       "id": "wolf",
@@ -291,7 +294,8 @@
       "team": {
         "color": "#6c7a89",
         "number": 5
-      }
+      },
+      "model": "models/animals/wolf.glb"
     },
     {
       "id": "deer",
@@ -348,7 +352,8 @@
       "team": {
         "color": "#2fb57a",
         "number": 6
-      }
+      },
+      "model": "models/animals/deer.glb"
     },
     {
       "id": "otter",
@@ -407,7 +412,8 @@
       "team": {
         "color": "#00a6a6",
         "number": 7
-      }
+      },
+      "model": "models/animals/otter.glb"
     },
     {
       "id": "camel",
@@ -465,7 +471,8 @@
       "team": {
         "color": "#e0b04a",
         "number": 8
-      }
+      },
+      "model": "models/animals/camel.glb"
     },
     {
       "id": "lion",
@@ -523,7 +530,8 @@
       "team": {
         "color": "#f4c430",
         "number": 9
-      }
+      },
+      "model": "models/animals/lion.glb"
     },
     {
       "id": "panda",
@@ -580,7 +588,8 @@
       "team": {
         "color": "#5c6bc0",
         "number": 10
-      }
+      },
+      "model": "models/animals/panda.glb"
     },
     {
       "id": "cat",
@@ -637,7 +646,8 @@
       "team": {
         "color": "#ff5d8f",
         "number": 11
-      }
+      },
+      "model": "models/animals/cat.glb"
     },
     {
       "id": "frog",
@@ -695,7 +705,8 @@
       "team": {
         "color": "#4caf50",
         "number": 12
-      }
+      },
+      "model": "models/animals/frog.glb"
     },
     {
       "id": "zebra",
@@ -754,7 +765,8 @@
       "team": {
         "color": "#212121",
         "number": 13
-      }
+      },
+      "model": "models/animals/zebra.glb"
     },
     {
       "id": "polar_bear",
@@ -811,7 +823,8 @@
       "team": {
         "color": "#29b6f6",
         "number": 14
-      }
+      },
+      "model": "models/animals/polar_bear.glb"
     },
     {
       "id": "pig",
@@ -869,7 +882,8 @@
       "team": {
         "color": "#f06292",
         "number": 15
-      }
+      },
+      "model": "models/animals/pig.glb"
     },
     {
       "id": "puppy",
@@ -984,7 +998,8 @@
       "team": {
         "color": "#fdd835",
         "number": 17
-      }
+      },
+      "model": "models/animals/duck.glb"
     },
     {
       "id": "raccoon",
@@ -1042,7 +1057,8 @@
       "team": {
         "color": "#7e57c2",
         "number": 18
-      }
+      },
+      "model": "models/animals/raccoon.glb"
     },
     {
       "id": "squirrel",
@@ -1099,7 +1115,8 @@
       "team": {
         "color": "#d2691e",
         "number": 19
-      }
+      },
+      "model": "models/animals/squirrel.glb"
     },
     {
       "id": "tiger",
@@ -1157,7 +1174,8 @@
       "team": {
         "color": "#ef6c00",
         "number": 20
-      }
+      },
+      "model": "models/animals/tiger.glb"
     }
   ]
 }

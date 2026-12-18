@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from './noise.js';
-import { makeAnimal } from '../characters/AnimalModels.js';
+import { makeAnimal, getCrowdGeometries } from '../characters/AnimalModels.js';
 
 // 스타디움: 트랙을 따라 늘어선 계단식 관중석, 지붕, 조명탑, 전광판, 팀 깃발, 현수막, 동물 관중.
 // 관중은 40m 구간(청크)마다 세 가지로 그린다.
@@ -60,6 +60,36 @@ function spectatorGeometry(lo) {
     P.push(part(arm, '#ffffff', { arm: 1 }));
   }
   return mergeGeometries(P); // 각 도형의 부드러운 법선을 그대로 쓴다
+}
+
+/** Blender 관중용 재질: 인스턴스마다 다르게 들썩이고, 내 썰매가 가까우면 팔을 번쩍 든다 */
+function batchedCrowdMaterial(uniforms) {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = uniforms.uTime;
+    sh.uniforms.uPlayer = uniforms.uPlayer;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aArm;\nuniform float uTime;\nuniform vec3 uPlayer;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        #ifdef USE_BATCHING
+          float bid = getIndirectIndex( gl_DrawID );
+          vec3 ip = batchingMatrix[3].xyz;
+        #else
+          float bid = 0.0; vec3 ip = vec3(0.0);
+        #endif
+        float ph = fract(sin(bid * 12.9898 + 1.7) * 43758.5453);
+        float nearP = 1.0 - smoothstep(12.0, 55.0, distance(ip, uPlayer));
+        float hop = abs(sin(uTime * (3.5 + ph * 3.0) + ph * 6.2831));
+        float raise = aArm * (0.3 + 1.0 * nearP + 0.3 * sin(uTime * 7.0 + ph * 6.2831));
+        vec3 pv = vec3(sign(transformed.x) * 0.27, 0.74, 0.03);
+        vec3 rv = transformed - pv;
+        float ca = cos(-raise), sa = sin(-raise);
+        rv = vec3(rv.x, rv.y * ca - rv.z * sa, rv.y * sa + rv.z * ca);
+        transformed = pv + rv;
+        transformed.y += hop * (0.04 + 0.3 * nearP);`);
+  };
+  m.customProgramCacheKey = () => 'crowd-batched-v1';
+  return m;
 }
 
 function crowdMaterial(uniforms) {
@@ -150,7 +180,9 @@ export function buildStadium(course, animals, quality) {
   const bannerColors = ['#3aa47a', '#ff8a5b', '#5b9bff', '#f06595', '#f2a516', '#7c6ce0'];
   const texts = def.crowdBanners || ['힘내라!'];
   const textures = texts.map((t, i) => bannerTexture(t, bannerColors[i % bannerColors.length]));
-  const pool = animals.map((a) => ({ color: a.color, type: EAR_TYPE[a.id] || 2, team: a.team?.color || a.color }));
+  const pool = animals.map((a) => ({ id: a.id, color: a.color, type: EAR_TYPE[a.id] || 2, team: a.team?.color || a.color }));
+  const crowdGeos = getCrowdGeometries();
+  const useModels = crowdGeos.size > 0; // Blender 관중 모델이 있으면 그것을 쓴다
   const W0 = course.wallOuter + 1.0; // 관중석 앞면 (레인 가장자리에서)
 
   const at = (s, side, off) => {
@@ -209,7 +241,7 @@ export function buildStadium(course, animals, quality) {
               if (r === 0 && side === 1 && Math.abs(s + a - (def.startLine + 6)) < 1.3) continue; // 우리 팀 대기 동물 자리
               const p = at(s + a, side, W0 + r * ROW_DEPTH + ROW_DEPTH / 2 + (R() - 0.5) * 0.15);
               const sp = pool[Math.floor(R() * pool.length)];
-              people.push({ x: p.x, y: base + FRONT_RISE + r * ROW_RISE - 0.02, z: p.z, rot: p.face + (R() - 0.5) * 0.4, scale: 0.92 + R() * 0.22, color: sp.color, type: sp.type });
+              people.push({ x: p.x, y: base + FRONT_RISE + r * ROW_RISE - 0.02, z: p.z, rot: p.face + (R() - 0.5) * 0.4, scale: 0.92 + R() * 0.22, color: sp.color, type: sp.type, id: sp.id });
             }
           }
           // 멀리서 볼 관중 그림 띠 (좌석 경사면 위)
@@ -260,7 +292,10 @@ export function buildStadium(course, animals, quality) {
       chunk.center.copy(g.boundingSphere.center);
       group.add(chunk.strip);
     }
-    if (!people.length) return chunk;
+    chunk.people = people;
+    chunk.ids = { hi: [], lo: [] };
+    chunk.tier = -1;
+    if (!people.length || useModels) return chunk;
     const m4 = new THREE.Matrix4(), qt = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
     for (const lod of ['hi', 'lo']) {
       // 정점 데이터는 공유하고, 인스턴스별 귀 종류(iType)만 따로 둔다
@@ -282,6 +317,38 @@ export function buildStadium(course, animals, quality) {
       chunk[lod] = im;
     }
     return chunk;
+  }
+
+  // ---- Blender 관중 모델: 20종을 한 번에 그리는 BatchedMesh (가까이 hi, 중간 lo) ----
+  const batched = {};
+  if (useModels) {
+    const mat = batchedCrowdMaterial(uniforms);
+    const total = crowdChunks.reduce((a, c) => a + (c.people ? c.people.length : 0), 0);
+    const m4 = new THREE.Matrix4(), qt = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
+    for (const lod of ['hi', 'lo']) {
+      let nv = 0, ni = 0;
+      for (const g of crowdGeos.values()) { nv += g[lod].attributes.position.count; ni += g[lod].index.count; }
+      const bm = new THREE.BatchedMesh(Math.max(1, total), nv, ni, mat);
+      const gid = new Map();
+      for (const [id, g] of crowdGeos) gid.set(id, bm.addGeometry(g[lod]));
+      const anyId = gid.values().next().value;
+      for (const c of crowdChunks) {
+        for (const o of c.people || []) {
+          const iid = bm.addInstance(gid.has(o.id) ? gid.get(o.id) : anyId);
+          qt.setFromAxisAngle(up, o.rot); sc.setScalar(o.scale * 0.95); ps.set(o.x, o.y, o.z);
+          bm.setMatrixAt(iid, m4.compose(ps, qt, sc));
+          const v = 0.9 + R() * 0.2;
+          bm.setColorAt(iid, col.setRGB(v, v, v));
+          bm.setVisibleAt(iid, false);
+          c.ids[lod].push(iid);
+        }
+      }
+      bm.receiveShadow = true;
+      bm.sortObjects = false;
+      bm.name = 'crowd_' + lod;
+      group.add(bm);
+      batched[lod] = bm;
+    }
   }
 
   // ---- 구조물 상자 (한 번에) ----
@@ -428,6 +495,12 @@ export function buildStadium(course, animals, quality) {
       const hi = d < quality.crowdNear, lo = !hi && d < quality.crowdMid;
       if (c.hi) c.hi.visible = hi;
       if (c.lo) c.lo.visible = lo;
+      const tier = hi ? 0 : lo ? 1 : 2;
+      if (useModels && tier !== c.tier) {
+        c.tier = tier;
+        for (const id of c.ids.hi) batched.hi.setVisibleAt(id, tier === 0);
+        for (const id of c.ids.lo) batched.lo.setVisibleAt(id, tier === 1);
+      }
       if (c.strip) c.strip.visible = !hi && !lo && d < quality.viewDistance;
     }
     if (waiting) waiting.position.y = waitingSpots[0].y + Math.abs(Math.sin(clock * 6)) * 0.25;

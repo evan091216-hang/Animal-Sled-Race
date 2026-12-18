@@ -7,6 +7,7 @@ import { makePlaceholderAnimal, makeHelmet } from './PlaceholderAnimal.js';
 // 모델 구성: body / head(목 위치가 원점, 눈·코 포함) + 멀리용 body_lo / head_lo
 
 const templates = new Map();
+const crowdGeos = new Map(); // id -> { hi, lo } 관중용 작은 도형
 const SKULL_Y = 0.22;   // 목(머리 원점)에서 머리 중심까지
 const LOD_DIST = 22;    // 이보다 멀면 단순한 모델
 
@@ -16,6 +17,8 @@ export async function preloadAnimalModels(animals) {
   await Promise.all(animals.filter((a) => a.model).map(async (a) => {
     try {
       const gltf = await loader.loadAsync(base + a.model);
+      const crowd = extractCrowd(gltf.scene);
+      if (crowd) crowdGeos.set(a.id, crowd);
       templates.set(a.id, prepare(gltf.scene));
     } catch (e) {
       console.warn(`동물 모델을 불러오지 못해 임시 모델을 씁니다: ${a.id}`, e);
@@ -81,3 +84,43 @@ export function makeAnimal(animal, scale = 1, opts = {}) {
   g.userData.head = head;
   return g;
 }
+
+/** 관중용 도형: 정점 색 + 팔 가중치(aArm, 팔을 흔드는 데 쓴다) */
+function extractCrowd(root) {
+  const get = (n) => {
+    const m = root.getObjectByName(n);
+    if (!m) return null;
+    const mesh = m.isMesh ? m : m.children.find((c) => c.isMesh);
+    if (!mesh) return null;
+    const g = mesh.geometry.clone();
+    for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(k)) g.deleteAttribute(k);
+    // 색 속성을 Float32로 통일 (BatchedMesh는 모든 도형의 속성 형식이 같아야 한다)
+    const c = g.attributes.color;
+    if (c && !(c.array instanceof Float32Array)) {
+      const out = new Float32Array(c.count * 3);
+      for (let i = 0; i < c.count; i++) { out[i * 3] = c.getX(i); out[i * 3 + 1] = c.getY(i); out[i * 3 + 2] = c.getZ(i); }
+      g.setAttribute('color', new THREE.BufferAttribute(out, 3));
+    } else if (c && c.itemSize === 4) {
+      const out = new Float32Array(c.count * 3);
+      for (let i = 0; i < c.count; i++) { out[i * 3] = c.getX(i); out[i * 3 + 1] = c.getY(i); out[i * 3 + 2] = c.getZ(i); }
+      g.setAttribute('color', new THREE.BufferAttribute(out, 3));
+    }
+    const pos = g.attributes.position;
+    const arm = new Float32Array(pos.count);
+    const ss = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+    for (let i = 0; i < pos.count; i++) {
+      const x = Math.abs(pos.getX(i)), y = pos.getY(i), z = pos.getZ(i);
+      arm[i] = ss(0.17, 0.23, x) * ss(0.42, 0.5, y) * (1 - ss(0.82, 0.9, y)) * ss(-0.02, 0.1, z);
+    }
+    g.setAttribute('aArm', new THREE.BufferAttribute(arm, 1));
+    if (!g.index) {
+      const idx = new Uint32Array(pos.count); for (let i = 0; i < pos.count; i++) idx[i] = i;
+      g.setIndex(new THREE.BufferAttribute(idx, 1));
+    }
+    return g;
+  };
+  const hi = get('crowd'), lo = get('crowd_lo');
+  return hi && lo ? { hi, lo } : null;
+}
+
+export function getCrowdGeometries() { return crowdGeos; }
