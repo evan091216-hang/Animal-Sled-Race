@@ -10,6 +10,7 @@ import { buildTerrain } from '../world/Terrain.js';
 import { buildProps } from '../world/Props.js';
 import { buildSky } from '../world/Sky.js';
 import { buildGate } from '../world/Gate.js';
+import { buildStadium } from '../world/Stadium.js';
 import { SledPhysics } from '../sled/SledPhysics.js';
 import { SledView } from '../sled/SledModel.js';
 import { SledFx } from '../sled/SledFx.js';
@@ -55,6 +56,8 @@ export class Game {
     this.scene.add(this.props.group);
     this.scene.add(buildGate(this.course, def.startLine, '출발', { pillar: '#f2e3c6', arch: '#ff8a5b', accent: '#ffd93d', banner: '#3aa47a' }));
     this.scene.add(buildGate(this.course, def.finishLine, '구간 끝', { pillar: '#f2e3c6', arch: '#5b9bff', accent: '#ff6b9d', banner: '#5a6cd8' }));
+    this.stadium = buildStadium(this.course, animalsData.animals, this.quality);
+    this.scene.add(this.stadium.group);
 
     // ---- 팀 (단계 5 전까지는 설정 화면에서 고른다) ----
     this.sel = { animal: Math.max(0, this.animals.findIndex((a) => a.id === 'puppy')), driver: 0, companion: 1 };
@@ -97,6 +100,7 @@ export class Game {
     const stats = teamStats(animal, this.sel.driver, animalsData.driverBonusAmount);
     this.physics.setParams(physicsParams(sledData, stats, animal.passive));
     this.view.setRiders(animal, animal);
+    this.stadium.setWaiting(animal); // 남은 1마리는 응원석에서 응원
     this.hud.showTeam(animal, stats, this.sel);
     try { localStorage.setItem('asr.team', JSON.stringify(this.sel)); } catch { /* 무시 */ }
   }
@@ -136,6 +140,8 @@ export class Game {
     this.view.update(ph, dt, this.clock);
     this.rig.update(ph, dt, (x, z) => ph.groundAt(x, z));
     this.sky.follow(this.view.root.position, this.camera.position);
+    this.props.update(this.camera.position);
+    this.stadium.update(dt || 1 / 60, this.camera.position, this.view.root.position);
     const surf = this.course.surfaces[ph.offTrack ? 'offroad' : ph.q.surface];
     this.fx.update(ph, dt, surf?.color || '#b48a5a');
 

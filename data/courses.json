@@ -187,7 +187,84 @@
       ],
       "startLine": 20,
       "finishLine": 1230,
-      "scoreboards": []
+      "scoreboards": [],
+      "stands": [
+        {
+          "name": "출발 스타디움",
+          "type": "grandstand",
+          "s": -10,
+          "length": 80,
+          "side": "both",
+          "rows": 8,
+          "depth": 14,
+          "roof": "#ff8a5b"
+        },
+        {
+          "name": "내리막 응원 구역",
+          "type": "crowd",
+          "s": 250,
+          "length": 70,
+          "side": "right",
+          "rows": 3,
+          "depth": 7
+        },
+        {
+          "name": "점프 둔덕 관중석",
+          "type": "grandstand",
+          "s": 440,
+          "length": 60,
+          "side": "left",
+          "rows": 6,
+          "depth": 11,
+          "roof": "#4dabf7"
+        },
+        {
+          "name": "급커브 응원 구역",
+          "type": "crowd",
+          "s": 660,
+          "length": 90,
+          "side": "left",
+          "rows": 3,
+          "depth": 7
+        },
+        {
+          "name": "급커브 관중석",
+          "type": "grandstand",
+          "s": 780,
+          "length": 70,
+          "side": "right",
+          "rows": 6,
+          "depth": 11,
+          "roof": "#ffd93d"
+        },
+        {
+          "name": "호수 옆 응원 구역",
+          "type": "crowd",
+          "s": 980,
+          "length": 110,
+          "side": "both",
+          "rows": 3,
+          "depth": 7
+        },
+        {
+          "name": "결승 스타디움",
+          "type": "grandstand",
+          "s": 1170,
+          "length": 95,
+          "side": "both",
+          "rows": 8,
+          "depth": 14,
+          "roof": "#5b9bff"
+        }
+      ],
+      "crowdBanners": [
+        "힘내라 썰매!",
+        "달려라 달려!",
+        "최고야!",
+        "오늘의 주인공!",
+        "끝까지 가자!",
+        "씽씽 달려라!"
+      ]
     },
     {
       "id": "snow",

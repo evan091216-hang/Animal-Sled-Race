@@ -184,7 +184,28 @@ export class Course {
     const valley = 0.1 * far + 0.0016 * far * far;
     const n = valueNoise2(px * 0.025, pz * 0.025) * 0.65 + valueNoise2(px * 0.08, pz * 0.08) * 0.35;
     const hills = (n - 0.5) * 7 * smoothstep(6, 40, x);
-    return q.cy + berm + valley + Math.max(-0.5, hills);
+    // 관중석 자리는 평평하게 다진다
+    const flat = 1 - this.standMask(q.s, q.d, x);
+    return q.cy + berm + (valley + Math.max(-0.5, hills)) * flat;
+  }
+
+  /**
+   * 관중석·응원 구역 (courses.json의 stands). 0~1: 1이면 그 자리는 관중석이라
+   * 지형을 평평하게 하고 나무를 심지 않는다.
+   */
+  standMask(s, d, x) {
+    if (s === undefined || !this.def.stands) return 0;
+    let m = 0;
+    for (const st of this.def.stands) {
+      const side = d >= 0 ? 'right' : 'left';
+      if (st.side !== 'both' && st.side !== side) continue;
+      const a = smoothstep(st.s - 14, st.s - 2, s) * (1 - smoothstep(st.s + st.length + 2, st.s + st.length + 14, s));
+      if (a <= 0) continue;
+      const depth = st.depth ?? 12;
+      const b = 1 - smoothstep(depth + 2, depth + 12, x);
+      m = Math.max(m, a * b);
+    }
+    return m;
   }
 
   /** 렌더링용: 트랙 아래로 살짝 내린 지형 높이 (트랙 메시와 겹치지 않게) */
