@@ -1,5 +1,17 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { makeAnimal } from '../characters/AnimalModels.js';
+
+// Blender로 만든 썰매 모델 (tools/blender/build_sled.py → public/models/sled/racer.glb)
+let sledTemplate = null;
+export async function preloadSledModel() {
+  try {
+    const gltf = await new GLTFLoader().loadAsync(import.meta.env.BASE_URL + 'models/sled/racer.glb');
+    sledTemplate = gltf.scene;
+  } catch (e) {
+    console.warn('썰매 모델을 불러오지 못해 단순한 썰매를 씁니다', e);
+  }
+}
 
 function numberTexture(n, color) {
   const c = document.createElement('canvas');
@@ -20,13 +32,88 @@ function numberTexture(n, color) {
  * 강철 날(러너) 2개 위에 유선형 차체, 2인승 좌석, 앞 범퍼와 번호판, 뒤 부스터 분사구 2개, 뒷날개.
  */
 export function makeRacingSled(teamColor = '#ff7a59', number = 1) {
+  return sledTemplate ? makeModelSled(teamColor, number) : makeSimpleSled(teamColor, number);
+}
+
+/** Blender 모델 썰매: 재질 이름에 따라 팀 색·광택 재질을 끼우고, 번호판과 부스터 불꽃을 붙인다 */
+function makeModelSled(teamColor, number) {
+  const team = new THREE.Color(teamColor);
+  const teamDark = team.clone().multiplyScalar(0.55);
+  const white = new THREE.Color('#f7f7f2'), black = new THREE.Color('#1c2229');
+  const M = {
+    paint: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.06 }),
+    paintSolid: new THREE.MeshPhysicalMaterial({ color: team, roughness: 0.32, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.06 }),
+    paintDark: new THREE.MeshPhysicalMaterial({ color: teamDark, roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.2 }),
+    trim: new THREE.MeshPhysicalMaterial({ color: white, roughness: 0.4, clearcoat: 0.8, clearcoatRoughness: 0.15 }),
+    dark: new THREE.MeshStandardMaterial({ color: '#232a33', roughness: 0.6, metalness: 0.15 }),
+    chrome: new THREE.MeshStandardMaterial({ color: '#e8eef2', roughness: 0.14, metalness: 1 }),
+    glow: new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff8a3d') }),
+    lamp: new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff4cc').multiplyScalar(2.5) }),
+    glass: new THREE.MeshPhysicalMaterial({ color: '#d7f1ff', roughness: 0.03, transparent: true, opacity: 0.3, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false }),
+  };
+  const g = sledTemplate.clone(true);
+  const tmp = new THREE.Color();
+  g.traverse((o) => {
+    if (!o.isMesh) return;
+    const name = o.material.name;
+    o.material = M[name] || M.dark;
+    // 마스크가 없는 도장 부품(뒷날개 등)은 그냥 팀 색
+    if (name === 'paint' && !o.geometry.attributes.color) o.material = M.paintSolid;
+    o.castShadow = name !== 'glass' && name !== 'glow' && name !== 'lamp';
+    o.receiveShadow = true;
+    if (name === 'paint' && o.geometry.attributes.color) {
+      // 정점 색 마스크(R 흰 줄, G 어두운 띠, B 검정 흡입구)를 팀 색과 섞어 실제 색으로 바꾼다
+      o.geometry = o.geometry.clone();
+      const src = o.geometry.attributes.color;
+      const out = new Float32Array(src.count * 3);
+      for (let i = 0; i < src.count; i++) {
+        tmp.copy(team).lerp(white, src.getX(i)).lerp(teamDark, src.getY(i)).lerp(black, src.getZ(i));
+        out[i * 3] = tmp.r; out[i * 3 + 1] = tmp.g; out[i * 3 + 2] = tmp.b;
+      }
+      o.geometry.setAttribute('color', new THREE.BufferAttribute(out, 3));
+    }
+  });
+  // 번호판
+  const plateMat = new THREE.MeshStandardMaterial({ map: numberTexture(number, teamColor), roughness: 0.35, polygonOffset: true, polygonOffsetFactor: -2 });
+  const plate = (node, r, face) => {
+    const e = g.getObjectByName(node);
+    if (!e) return;
+    const m = new THREE.Mesh(new THREE.CircleGeometry(r, 32), plateMat);
+    m.position.copy(e.position);
+    m.rotation.set(face.x, face.y, 0);
+    g.add(m);
+  };
+  plate('plate_L', 0.24, { x: 0, y: Math.PI / 2 });
+  plate('plate_R', 0.24, { x: 0, y: -Math.PI / 2 });
+  plate('plate_nose', 0.17, { x: -1.1, y: 0 });
+  // 부스터 불꽃
+  const nozzles = [];
+  for (const n of ['nozzle_L', 'nozzle_R']) {
+    const e = g.getObjectByName(n);
+    if (!e) continue;
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.15, 1.2, 16, 1, true),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffb347').multiplyScalar(3), transparent: true, opacity: 0.85, depthWrite: false }));
+    flame.rotation.x = -Math.PI / 2;
+    flame.position.copy(e.position).add(new THREE.Vector3(0, 0, -0.6));
+    flame.visible = false;
+    g.add(flame);
+    nozzles.push({ core: { material: M.glow }, flame });
+  }
+  g.userData.nozzles = nozzles;
+  const seat = (n, fb) => { const e = g.getObjectByName(n); return e ? e.position.clone() : fb; };
+  g.userData.seats = { front: seat('seat_front_pos', new THREE.Vector3(0, 0.86, 0.34)), rear: seat('seat_rear_pos', new THREE.Vector3(0, 0.86, -0.62)) };
+  return g;
+}
+
+function makeSimpleSled(teamColor = '#ff7a59', number = 1) {
   const g = new THREE.Group();
   const team = new THREE.Color(teamColor);
-  const mTeam = new THREE.MeshLambertMaterial({ color: team });
-  const mTeamDark = new THREE.MeshLambertMaterial({ color: team.clone().multiplyScalar(0.62) });
-  const mWhite = new THREE.MeshLambertMaterial({ color: '#f7f7f4' });
-  const mSteel = new THREE.MeshLambertMaterial({ color: '#cdd5dc' });
-  const mDark = new THREE.MeshLambertMaterial({ color: '#2a323b' });
+  // 자동차 도장처럼 투명 코팅이 있는 광택 재질
+  const mTeam = new THREE.MeshPhysicalMaterial({ color: team, roughness: 0.38, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.08 });
+  const mTeamDark = new THREE.MeshPhysicalMaterial({ color: team.clone().multiplyScalar(0.62), roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.2 });
+  const mWhite = new THREE.MeshPhysicalMaterial({ color: '#f7f7f4', roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.1 });
+  const mSteel = new THREE.MeshStandardMaterial({ color: '#dfe6ec', roughness: 0.18, metalness: 1 });
+  const mDark = new THREE.MeshStandardMaterial({ color: '#2a323b', roughness: 0.55, metalness: 0.2 });
   const glow = new THREE.MeshBasicMaterial({ color: '#ff9b3d', toneMapped: false });
 
   // 날(러너): 앞이 말려 올라간 강철 날
@@ -86,7 +173,7 @@ export function makeRacingSled(teamColor = '#ff7a59', number = 1) {
   // 앞 유리 (바람막이)
   const shield = new THREE.Mesh(
     new THREE.CylinderGeometry(0.5, 0.5, 0.34, 20, 1, true, -Math.PI * 0.42, Math.PI * 0.84),
-    new THREE.MeshLambertMaterial({ color: '#bfe6ff', transparent: true, opacity: 0.55, side: THREE.DoubleSide }),
+    new THREE.MeshPhysicalMaterial({ color: '#cfeeff', roughness: 0.05, transparent: true, opacity: 0.35, side: THREE.DoubleSide, clearcoat: 1 }),
   );
   shield.position.set(0, 1.12, 0.62);
   shield.rotation.x = -0.35;
@@ -181,9 +268,11 @@ export class SledView {
     if (this.driver) this.body.remove(this.driver);
     if (this.companion) this.body.remove(this.companion);
     this.driver = makeAnimal(driverAnimal, 0.8, { helmet: team.color });
-    this.driver.position.set(0, 0.78, 0.38);
+    const seats = this.sled.userData.seats;
+    this.seatY = seats ? seats.front.y - 0.3 : 0.78; // 좌석 구멍 안에 허리까지 들어가 앉는다
+    this.driver.position.set(0, this.seatY, seats ? seats.front.z : 0.38);
     this.companion = makeAnimal(companionAnimal, 0.76, { helmet: team.color });
-    this.companion.position.set(0, 0.78, -0.62);
+    this.companion.position.set(0, this.seatY, seats ? seats.rear.z : -0.62);
     this.body.add(this.driver, this.companion);
     this.root.traverse((o) => { if (o.isMesh && !o.material.transparent) o.castShadow = true; });
   }
@@ -227,8 +316,8 @@ export class SledView {
 
     const sp = Math.min(1, ph.speed / 25);
     this.bob = Math.sin(time * 14) * 0.02 * sp + (ph.grounded ? 0 : 0.05);
-    this.driver.position.y = 0.78 + this.bob;
-    this.companion.position.y = 0.78 + Math.sin(time * 14 + 1.3) * 0.02 * sp;
+    this.driver.position.y = this.seatY + this.bob;
+    this.companion.position.y = this.seatY + Math.sin(time * 14 + 1.3) * 0.02 * sp;
     this.driver.rotation.z = -this.lean * 0.6;
     this.companion.rotation.z = -this.lean * 0.8;
     const hd = this.driver.userData.head;
@@ -241,6 +330,7 @@ export class SledView {
       n.flame.visible = boosting;
       if (boosting) { const s = 0.85 + Math.random() * 0.4; n.flame.scale.set(1, s, 1); }
       n.core.material.color.set(boosting ? '#ffe08a' : '#ff8a3d');
+      if (boosting) n.core.material.color.multiplyScalar(4); // 부스터 중에는 번쩍 (블룸)
     }
   }
 }

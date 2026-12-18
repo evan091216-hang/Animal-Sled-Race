@@ -144,7 +144,7 @@ function buildTrackRibbon(course, palette) {
   // 모서리(난간, 바깥면)가 각지게 보이도록 면 법선을 쓴다
   g = g.toNonIndexed();
   g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: makeSnowTexture() }));
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, map: makeSnowTexture(), roughness: 0.62, metalness: 0, envMapIntensity: 0.6 }));
   m.receiveShadow = true;
   m.name = 'track';
   return m;

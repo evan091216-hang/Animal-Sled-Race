@@ -100,8 +100,8 @@ def decimate_to(ob, tris):
     for p in ob.data.polygons:
         p.use_smooth = True
 
-def paint(ob, fn):
-    """fn(local position, normal) -> 색 (sRGB Vector)"""
+def paint(ob, fn, linear=False):
+    """fn(local position, normal) -> 색 (sRGB Vector). linear=True면 값을 그대로 저장(마스크용)"""
     me = ob.data
     if 'Col' in me.color_attributes:
         me.color_attributes.remove(me.color_attributes['Col'])
@@ -109,7 +109,8 @@ def paint(ob, fn):
     me.color_attributes.active_color = ca
     for v in me.vertices:
         c = fn(v.co, v.normal)
-        ca.data[v.index].color_srgb = (c.x, c.y, c.z, 1.0)
+        if linear: ca.data[v.index].color = (c.x, c.y, c.z, 1.0)
+        else: ca.data[v.index].color_srgb = (c.x, c.y, c.z, 1.0)
 
 def material(name, rough=0.8, use_vc=True, color=None):
     mat = bpy.data.materials.new(name)

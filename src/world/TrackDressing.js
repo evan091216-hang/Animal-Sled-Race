@@ -27,7 +27,7 @@ export function buildTrackDressing(course) {
   const geo = new THREE.CapsuleGeometry(0.28, seg - 0.6, 2, 7);
   geo.rotateX(Math.PI / 2);
   // 50칸(100m)씩 나눠서 화면 밖 구간은 그리지 않게 한다
-  const cushionMat = new THREE.MeshLambertMaterial();
+  const cushionMat = new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0 }); // 비닐 쿠션 광택
   const m4 = new THREE.Matrix4(), qt = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), ps = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1);
   const per = 50;
   for (let k0 = 0; k0 < n; k0 += per) {

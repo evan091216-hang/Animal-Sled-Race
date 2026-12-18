@@ -4,6 +4,7 @@ import coursesData from '../../data/courses.json';
 import sledData from '../../data/sled.json';
 import { PRESETS, loadQualityName, saveQualityName, DynamicResolution } from './Quality.js';
 import { Input } from './Input.js';
+import { PostFx, buildEnvironment } from './PostFx.js';
 import { CameraRig } from './CameraRig.js';
 import { Course } from '../world/Course.js';
 import { buildTerrain } from '../world/Terrain.js';
@@ -37,11 +38,12 @@ export class Game {
     r.setSize(innerWidth, innerHeight);
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 1.05;
+    r.toneMappingExposure = 0.95;
     r.shadowMap.enabled = this.quality.shadows;
     r.shadowMap.type = THREE.PCFShadowMap; // 가장자리 부드러움은 sun.shadow.radius로
     root.appendChild(r.domElement);
     this.renderer = r;
+    r.info.autoReset = false; // 화면 효과가 여러 번 그리므로 프레임마다 직접 초기화
     this.dynRes = new DynamicResolution(r, this.quality.maxPixelRatio, 45);
 
     this.scene = new THREE.Scene();
@@ -52,6 +54,8 @@ export class Game {
     const def = coursesData.courses.find((c) => c.id === 'forest');
     this.course = new Course(def, coursesData.surfaces);
     this.sky = buildSky(this.scene, this.course, def.palette, this.quality);
+    this.scene.environment = buildEnvironment(r, def.palette);
+    this.scene.environmentIntensity = 0.7;
     this.scene.add(buildTerrain(this.course, def.palette, this.quality));
     this.props = buildProps(this.course, this.quality);
     this.scene.add(this.props.group);
@@ -98,6 +102,8 @@ export class Game {
     if (this.debug) import('./Debug.js').then((m) => { this.debugTick = m.setupDebug(this); });
 
     this.sharpenTextures();
+    this.post = new PostFx(r, this.scene, this.camera, this.quality);
+    this.dynRes.onChange = () => this.post.setSize(innerWidth, innerHeight);
     window.__game = this; // 테스트와 디버깅용
     this.resize();
     r.setAnimationLoop(() => this.frame());
@@ -126,6 +132,7 @@ export class Game {
     this.camera.aspect = innerWidth / innerHeight;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(innerWidth, innerHeight);
+    if (this.post) this.post.setSize(innerWidth, innerHeight);
   }
 
   frame() {
@@ -169,7 +176,8 @@ export class Game {
       best: this.best, speed: ph.speed, boost: ph.boost, slots: ph.p.boostSlots,
       boosting: ph.boostTime > 0, progress,
     });
-    this.renderer.render(this.scene, this.camera);
+    this.renderer.info.reset();
+    this.post.render(this.scene, this.camera, dt);
     if (this.debugTick) this.debugTick(dt);
   }
 

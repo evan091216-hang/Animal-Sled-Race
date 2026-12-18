@@ -34,8 +34,10 @@ function prepare(root) {
     const key = src.name;
     if (!mats.has(key)) {
       let m;
-      if (key === 'fur') m = new THREE.MeshLambertMaterial({ vertexColors: true });
-      else m = new THREE.MeshPhongMaterial({ color: src.color, shininess: key === 'eye' ? 120 : 50, specular: key === 'eye' ? '#ffffff' : '#444444' });
+      // 털: 봉제인형 같은 부드러운 솜털 광택(sheen). 눈: 유리알처럼 투명 코팅. 코·부리: 살짝 광택
+      if (key === 'fur') m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.78, sheen: 0.6, sheenRoughness: 0.45, sheenColor: new THREE.Color('#ffffff') });
+      else if (key === 'eye') m = new THREE.MeshPhysicalMaterial({ color: src.color, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.02 });
+      else m = new THREE.MeshPhysicalMaterial({ color: src.color, roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.2 });
       m.name = key;
       mats.set(key, m);
     }

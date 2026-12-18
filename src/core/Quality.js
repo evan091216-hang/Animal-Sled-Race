@@ -5,17 +5,17 @@ export const PRESETS = {
   low: {
     label: '낮음 (모바일)', maxPixelRatio: 1.5, antialias: true, shadows: false, shadowMapSize: 1024,
     terrainSpacing: 5, treeDensity: 0.5, treeSegments: 7, viewDistance: 420, particles: 120,
-    lodNear: 60, lodDetail: 40, crowdDensity: 0.45, crowdNear: 20, crowdMid: 60, shadowDist: 0,
+    lodNear: 60, lodDetail: 40, crowdDensity: 0.45, crowdNear: 20, crowdMid: 60, shadowDist: 0, post: 'none',
   },
   medium: {
     label: '보통 (노트북)', maxPixelRatio: 2, antialias: true, shadows: true, shadowMapSize: 2048,
     terrainSpacing: 4, treeDensity: 1, treeSegments: 10, viewDistance: 620, particles: 260,
-    lodNear: 110, lodDetail: 70, crowdDensity: 0.72, crowdNear: 30, crowdMid: 95, shadowDist: 70,
+    lodNear: 110, lodDetail: 70, crowdDensity: 0.72, crowdNear: 30, crowdMid: 95, shadowDist: 70, post: 'basic',
   },
   high: {
     label: '높음 (고성능 PC)', maxPixelRatio: 2.5, antialias: true, shadows: true, shadowMapSize: 4096,
     terrainSpacing: 2.5, treeDensity: 1.5, treeSegments: 14, viewDistance: 900, particles: 420,
-    lodNear: 170, lodDetail: 110, crowdDensity: 1, crowdNear: 50, crowdMid: 160, shadowDist: 110,
+    lodNear: 170, lodDetail: 110, crowdDensity: 1, crowdNear: 50, crowdMid: 160, shadowDist: 110, post: 'full',
   },
 };
 
@@ -50,7 +50,7 @@ export class DynamicResolution {
     this.fps = 60;
     this.apply();
   }
-  apply() { this.renderer.setPixelRatio(this.max * this.scale); }
+  apply() { this.renderer.setPixelRatio(this.max * this.scale); if (this.onChange) this.onChange(); }
   tick(dt) {
     this.acc += dt; this.frames++;
     if (this.acc < 1.5) return;

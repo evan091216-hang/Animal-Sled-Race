@@ -97,7 +97,7 @@ export function makePlaceholderAnimal(animal, scale = 1, opts = {}) {
 export function makeHelmet(color) {
   const g = new THREE.Group();
   const lam = (c) => new THREE.MeshLambertMaterial({ color: c });
-  const shell = new THREE.Mesh(new THREE.SphereGeometry(0.4, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), new THREE.MeshPhongMaterial({ color, shininess: 60, specular: '#555555' }));
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(0.4, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), new THREE.MeshPhysicalMaterial({ color, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.06 }));
   shell.position.y = 0.02;
   shell.rotation.x = -0.12;
   shell.castShadow = true;
@@ -108,7 +108,7 @@ export function makeHelmet(color) {
   g.add(stripe);
   const visor = new THREE.Mesh(
     new THREE.CylinderGeometry(0.405, 0.405, 0.13, 32, 1, true, -Math.PI * 0.38, Math.PI * 0.76),
-    new THREE.MeshPhongMaterial({ color: '#1d2b3a', emissive: '#0b2a4a', emissiveIntensity: 0.4, shininess: 90, side: THREE.DoubleSide }),
+    new THREE.MeshPhysicalMaterial({ color: '#16222e', roughness: 0.05, metalness: 0.3, clearcoat: 1, emissive: '#0b2a4a', emissiveIntensity: 0.25, side: THREE.DoubleSide }),
   );
   visor.position.set(0, 0.17, 0.0);
   g.add(visor);
