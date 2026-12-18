@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { makePlaceholderAnimal } from '../characters/PlaceholderAnimal.js';
+import { makeAnimal } from '../characters/AnimalModels.js';
 
 function numberTexture(n, color) {
   const c = document.createElement('canvas');
@@ -180,9 +180,9 @@ export class SledView {
     this.body.add(this.sled);
     if (this.driver) this.body.remove(this.driver);
     if (this.companion) this.body.remove(this.companion);
-    this.driver = makePlaceholderAnimal(driverAnimal, 0.8, { helmet: team.color });
+    this.driver = makeAnimal(driverAnimal, 0.8, { helmet: team.color });
     this.driver.position.set(0, 0.78, 0.38);
-    this.companion = makePlaceholderAnimal(companionAnimal, 0.76, { helmet: team.color });
+    this.companion = makeAnimal(companionAnimal, 0.76, { helmet: team.color });
     this.companion.position.set(0, 0.78, -0.62);
     this.body.add(this.driver, this.companion);
     this.root.traverse((o) => { if (o.isMesh && !o.material.transparent) o.castShadow = true; });

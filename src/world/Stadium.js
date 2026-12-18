@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from './noise.js';
-import { makePlaceholderAnimal } from '../characters/PlaceholderAnimal.js';
+import { makeAnimal } from '../characters/AnimalModels.js';
 
 // 스타디움: 트랙을 따라 늘어선 계단식 관중석, 지붕, 조명탑, 전광판, 팀 깃발, 현수막, 동물 관중.
 // 관중은 40m 구간(청크)마다 세 가지로 그린다.
@@ -412,7 +412,7 @@ export function buildStadium(course, animals, quality) {
     if (!waitingSpots.length) return;
     if (waiting) group.remove(waiting);
     const w = waitingSpots[0];
-    waiting = makePlaceholderAnimal(animal, 1.05, { helmet: animal.team?.color });
+    waiting = makeAnimal(animal, 1.05, { helmet: animal.team?.color });
     waiting.position.set(w.x, w.y, w.z);
     waiting.rotation.y = w.rot;
     group.add(waiting);

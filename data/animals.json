@@ -175,7 +175,8 @@
       "team": {
         "color": "#3d8bfd",
         "number": 3
-      }
+      },
+      "model": "models/animals/penguin.glb"
     },
     {
       "id": "bear",
@@ -925,7 +926,8 @@
       "team": {
         "color": "#ffb300",
         "number": 16
-      }
+      },
+      "model": "models/animals/puppy.glb"
     },
     {
       "id": "duck",

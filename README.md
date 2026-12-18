@@ -14,6 +14,18 @@
 
 관중석 위치, 전광판, 출발 그리드, 트랙 모양은 `data/courses.json`의 `stands`, `screens`, `startGrid`, `trackStyle`에서, 팀 색과 번호는 `data/animals.json`의 `team`에서 바꿀 수 있습니다.
 
+## 동물 3D 모델 (Blender)
+
+동물 모델은 Blender 스크립트로 직접 만듭니다 (외부 에셋 없음, 모두 오리지널 디자인).
+
+```bash
+pip install bpy
+python tools/blender/build_animals.py puppy penguin
+```
+
+결과는 `public/models/animals/<id>.glb`에 저장되고, `data/animals.json`에서 그 종에 `"model"` 경로를 적으면 게임에 쓰입니다.
+모델이 아직 없는 종은 임시 도형 동물로 보입니다. 지금은 강아지와 펭귄만 있습니다.
+
 ## 실행
 
 ```bash
